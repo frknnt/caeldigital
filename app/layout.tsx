@@ -6,11 +6,11 @@ import "./globals.css";
 
 const mazzard = localFont({
   src: [
-    { path: "./fonts/mazzard/MazzardH-Light.otf", weight: "300", style: "normal" },
-    { path: "./fonts/mazzard/MazzardH-Regular.otf", weight: "400", style: "normal" },
-    { path: "./fonts/mazzard/MazzardH-Medium.otf", weight: "500", style: "normal" },
-    { path: "./fonts/mazzard/MazzardH-SemiBold.otf", weight: "600", style: "normal" },
-    { path: "./fonts/mazzard/MazzardH-Bold.otf", weight: "700", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Light.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-mazzard",
   display: "swap",

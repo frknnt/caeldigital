@@ -73,6 +73,8 @@ export default async function SonRehberler() {
                     <img
                       src={post.cover_image_url}
                       alt={post.image_alt || post.title}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                     />

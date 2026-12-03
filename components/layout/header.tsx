@@ -199,8 +199,10 @@ export default function Header() {
             onClick={closeAll}
           >
             <img
-              src="/caeldigitallogok.png"
+              src="/cael-logo.webp"
               alt="Cael Digital"
+              width={480}
+              height={139}
               className="h-7 w-auto"
             />
           </Link>

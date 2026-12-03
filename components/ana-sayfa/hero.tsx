@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PixelIcon from "../shared/pixel-icon";
 
-/* Müşteri logoları: beyaz, şeffaf zeminli. h: logonun şeritteki yüksekliği */
+/* Müşteri logoları: beyaz, şeffaf zeminli. h: logonun şeritteki yüksekliği, w: dosyanın genişliği (yükseklik 80) */
 const LOGOS = [
-  { src: "/musteriler/harmony.png", ad: "Harmony Balaton Villa", h: "h-[30px]" },
-  { src: "/musteriler/akdogan.png", ad: "Akdoğan Sürücü Kursu", h: "h-[40px]" },
-  { src: "/musteriler/mito-gusto.png", ad: "Mito Gusto", h: "h-[38px]" },
-  { src: "/musteriler/asdem.png", ad: "AS-DEM", h: "h-[34px]" },
-  { src: "/musteriler/red-design-building.png", ad: "Red Design Building", h: "h-[30px]" },
-  { src: "/musteriler/fistik-besitarim.png", ad: "Fıstık Besi&Tarım", h: "h-[36px]" },
+  { src: "/musteriler/harmony.png", ad: "Harmony Balaton Villa", h: "h-[30px]", w: 408 },
+  { src: "/musteriler/akdogan.png", ad: "Akdoğan Sürücü Kursu", h: "h-[40px]", w: 71 },
+  { src: "/musteriler/mito-gusto.png", ad: "Mito Gusto", h: "h-[38px]", w: 166 },
+  { src: "/musteriler/asdem.png", ad: "AS-DEM", h: "h-[34px]", w: 105 },
+  { src: "/musteriler/red-design-building.png", ad: "Red Design Building", h: "h-[30px]", w: 173 },
+  { src: "/musteriler/fistik-besitarim.png", ad: "Fıstık Besi&Tarım", h: "h-[36px]", w: 76 },
 ];
 
 /* Alt kısımdaki kademeli bulanıklık katmanları (8 kat, her biri bir öncekinin iki katı). */
@@ -27,6 +27,28 @@ export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const [cursorOn, setCursorOn] = useState(false);
+
+  /* Video ağır olduğu için sayfa yüklenip tarayıcı boşa çıkınca indirilir; o zamana kadar ilk karesi görünür. */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    let idle = 0;
+    const baslat = () => {
+      const calistir = () => {
+        v.preload = "auto";
+        v.play().catch(() => {});
+      };
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(calistir, { timeout: 3000 });
+      else idle = setTimeout(calistir, 1500) as unknown as number;
+    };
+    if (document.readyState === "complete") baslat();
+    else window.addEventListener("load", baslat, { once: true });
+    return () => {
+      window.removeEventListener("load", baslat);
+      if ("cancelIdleCallback" in window) window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    };
+  }, []);
 
   const fineMouse = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -56,8 +78,11 @@ export default function Hero() {
         {/* Arka plan görseli + alt karartma ve kademeli bulanıklık */}
         <div className="absolute inset-0 -z-10">
           <img
-            src="/hero/hero-bg.png"
+            src="/hero/hero-bg.webp"
             alt=""
+            width={1600}
+            height={744}
+            fetchPriority="high"
             className="sp-appear-bg absolute inset-0 h-full w-full object-cover object-center"
           />
           <div className="absolute inset-x-0 bottom-0 top-[48.5%] bg-[linear-gradient(rgba(31,31,31,0)_0%,rgba(26,26,26,0.6)_100%)]">
@@ -116,6 +141,8 @@ export default function Hero() {
               <img
                 src="/hero/card-glow.jpg"
                 alt=""
+                width={512}
+                height={341}
                 className="absolute inset-0 z-[2] h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-0"
               />
               <div className="relative z-[3] h-[220px] overflow-hidden rounded-[20px] bg-white">
@@ -123,11 +150,11 @@ export default function Hero() {
                   ref={videoRef}
                   className="absolute inset-0 h-full w-full object-cover"
                   src="/hero/card-video.mp4"
-                  autoPlay
+                  poster="/hero/card-poster.webp"
                   muted
                   loop
                   playsInline
-                  preload="auto"
+                  preload="none"
                   aria-hidden
                 />
               </div>
@@ -177,7 +204,7 @@ export default function Hero() {
                     className="mr-2.5 flex h-[57px] w-[189px] shrink-0 items-center justify-center"
                     aria-hidden={copy > 0}
                   >
-                    <img src={l.src} alt={copy === 0 ? l.ad : ""} className={`${l.h} w-auto max-w-[150px] object-contain opacity-90`} />
+                    <img src={l.src} alt={copy === 0 ? l.ad : ""} width={l.w} height={80} decoding="async" className={`${l.h} w-auto max-w-[150px] object-contain opacity-90`} />
                   </li>
                 )),
               )}

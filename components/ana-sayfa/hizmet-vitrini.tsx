@@ -17,6 +17,9 @@ type Service = {
   href: string;
   image: string;
   alt: string;
+  /* Dosyanın gerçek boyutu */
+  w: number;
+  h: number;
   /* Görselde örnek veri varsa kartta küçük bir not gösterilir */
   note?: string;
   tags: string[];
@@ -28,6 +31,8 @@ const SERVICES: Service[] = [
     desc: "Markanızı doğru anlatan, hızlı ve mobil uyumlu siteler.",
     href: "/hizmetlerimiz/web-sitesi-tasarimi",
     image: "/webhizmetleri-harmony.webp",
+    w: 1080,
+    h: 805,
     alt: "Ahşap masada, Cael Digital tarafından tasarlanan bir villa web sitesi açık dizüstü bilgisayar",
     tags: ["Kurumsal site", "E-ticaret", "Mobil uyum", "SEO altyapısı"],
   },
@@ -36,6 +41,8 @@ const SERVICES: Service[] = [
     desc: "Ay ay planlanan, düzenli ve özenli bir sosyal medya varlığı.",
     href: "/hizmetlerimiz/sosyal-medya-yonetimi",
     image: "/sosyal-laptop-acik.webp",
+    w: 1400,
+    h: 933,
     alt: "Dizüstü bilgisayar ekranında Cael Digital Instagram profili ve paylaşım tasarımları",
     tags: ["İçerik planı", "Post ve story", "Metin yazımı", "Aylık rapor"],
   },
@@ -44,6 +51,8 @@ const SERVICES: Service[] = [
     desc: "Doğru kitle, doğru kreatif ve doğru bütçeyle kurulan kampanyalar.",
     href: "/hizmetlerimiz/meta-reklam-yonetimi",
     image: "/meta-laptop.webp",
+    w: 1400,
+    h: 933,
     alt: "Dizüstü bilgisayar ekranında örnek bir reklam kampanyası paneli",
     note: "Görseldeki veriler örnek amaçlıdır",
     tags: ["Instagram", "Facebook", "Hedef kitle", "Bütçe takibi"],
@@ -53,6 +62,8 @@ const SERVICES: Service[] = [
     desc: "Postlardan kurumsal kimliğe, markanın her temas noktası için tasarım.",
     href: "/hizmetlerimiz/grafik-tasarim",
     image: "/web-tasarim/asdem-katalog-kart.webp",
+    w: 1000,
+    h: 800,
     alt: "AS-DEM için tasarlanan endüstriyel mutfak cihazları kataloğu",
     tags: ["Kurumsal kimlik", "Kampanya", "Sosyal medya", "Baskı"],
   },
@@ -92,7 +103,8 @@ export default function HizmetVitrini() {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    update();
+    // İlk ölçüm bir sonraki karede yapılır; yüklemede zorunlu yeniden düzenlemeyi önler
+    raf = requestAnimationFrame(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
@@ -167,6 +179,8 @@ export default function HizmetVitrini() {
                     <img
                       src={s.image}
                       alt={s.alt}
+                      width={s.w}
+                      height={s.h}
                       loading="lazy"
                       decoding="async"
                       className="sv-img absolute inset-0 h-full w-full object-cover"

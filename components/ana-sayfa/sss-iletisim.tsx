@@ -78,7 +78,7 @@ export default function SssIletisim({
         {/* Sol: tanışma görüşmesi kartı */}
         <div className="relative overflow-hidden rounded-[28px] bg-[#d4d4d4] p-8 shadow-[inset_0_0_28px_6px_rgba(255,255,255,0.55),0_20px_40px_-24px_rgba(0,0,0,0.25)] lg:sticky lg:top-28">
           <span className="flex h-[46px] w-[46px] items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.08)]">
-            <img src="/caelfavicon.png" alt="" className="h-7 w-7 object-contain" />
+            <img src="/cael-ikon.webp" alt="" width={96} height={96} loading="lazy" className="h-7 w-7 object-contain" />
           </span>
           <h2 className="mt-5 text-[32px] font-medium leading-[1.1] tracking-[-0.045em] text-[#3a3a3a] md:text-[34px]">
             Bir tanışma{" "}

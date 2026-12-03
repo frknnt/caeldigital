@@ -59,7 +59,7 @@ export default function Footer() {
             <div>
               <Link href="/" aria-label="Cael Digital ana sayfa" className="inline-flex">
                 {/* Koyu zeminde kontrast için logo tamamen beyaz; görseldeki sol boşluk kadar sola kaydırılır */}
-                <img src="/caeldigitallogok.png" alt="Cael Digital" className="-ml-[4px] h-8 w-auto brightness-0 invert" />
+                <img src="/cael-logo.webp" alt="Cael Digital" width={480} height={139} loading="lazy" className="-ml-[4px] h-8 w-auto brightness-0 invert" />
               </Link>
               <p className="mt-5 max-w-xs text-[16px] leading-[26px] text-white/70">
                 Web tasarım, sosyal medya, Meta reklam ve grafik tasarımı tek

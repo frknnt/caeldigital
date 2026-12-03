@@ -119,7 +119,7 @@ function Booking() {
       {/* Sol: toplantı bilgisi */}
       <aside className="flex flex-col border-b border-[#ececec] bg-[#f7f7f7] p-6 lg:border-b-0 lg:border-r">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-          <img src="/caelfavicon.png" alt="" className="h-6 w-6 object-contain" />
+          <img src="/cael-ikon.webp" alt="" width={96} height={96} loading="lazy" className="h-6 w-6 object-contain" />
         </span>
         <p className="mt-5 text-[13px] text-[#8a8a8a]">Cael Digital</p>
         <h3 className="mt-1 text-[22px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1a1a1a]">

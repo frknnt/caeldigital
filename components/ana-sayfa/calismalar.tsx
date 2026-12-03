@@ -89,10 +89,6 @@ export default function Calismalar() {
               için seçtik.
             </p>
           </div>
-
-          <div className="hidden shrink-0 lg:block">
-            <AllProjectsLink />
-          </div>
         </div>
 
         {/* Proje kartları */}
@@ -112,6 +108,8 @@ export default function Calismalar() {
                     <img
                       src={p.image}
                       alt={p.alt}
+                      width={1000}
+                      height={800}
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover"
                     />

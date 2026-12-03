@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
+  experimental: {
+    // CSS sayfaya gömülür; ayrı CSS dosyası ilk çizimi bekletmez
+    inlineCss: true,
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

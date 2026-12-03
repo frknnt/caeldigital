@@ -41,7 +41,9 @@ export default function Manifesto() {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
-    update();
+    // İlk ölçüm bir sonraki karede yapılır; yüklemede zorunlu yeniden düzenlemeyi önler
+
+    raf = requestAnimationFrame(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
