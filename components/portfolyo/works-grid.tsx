@@ -39,6 +39,11 @@ const HIZMET_SAYFASI: Record<string, string> = {
 };
 const hizmetSayfasi = (m: Marka) => HIZMET_SAYFASI[m.hizmetler[0]] ?? "/hizmetlerimiz";
 
+/* Bazı filtrelerde büyük kartta gösterilecek iş */
+const ONE_CIKAN: Record<string, RegExp> = {
+  "Katalog tasarımı": /^as-?dem/i,
+};
+
 /* Üzerine gelince görselin üstüne bulanık bir katman ve ortada beyaz ok düğmesi gelir */
 function Gorsel({ m, className = "" }: { m: Marka; className?: string }) {
   return (
@@ -132,7 +137,9 @@ function Kart({ m }: { m: Marka }) {
 export default function WorksGrid({ markalar }: { markalar: Marka[] }) {
   const sekmeler = useMemo(() => [HEPSI, ...Array.from(new Set(markalar.flatMap((m) => m.hizmetler)))], [markalar]);
   const [aktif, setAktif] = useState(HEPSI);
-  const liste = aktif === HEPSI ? markalar : markalar.filter((m) => m.hizmetler.includes(aktif));
+  const filtreli = aktif === HEPSI ? markalar : markalar.filter((m) => m.hizmetler.includes(aktif));
+  const secili = ONE_CIKAN[aktif];
+  const liste = secili ? [...filtreli.filter((m) => secili.test(m.ad)), ...filtreli.filter((m) => !secili.test(m.ad))] : filtreli;
   const [one, ...digerleri] = liste;
 
   return (

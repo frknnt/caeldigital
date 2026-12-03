@@ -16,7 +16,7 @@ const PROJECTS: {
     work: "Web Sitesi",
     sector: "Konaklama",
     url: "https://harmonybalatonvilla.com",
-    image: "/web-tasarim/harmony-kart.webp",
+    image: "/web-tasarim/harmony-vitrin.webp",
     alt: "Harmony Balaton Villa web sitesi dizüstü bilgisayar ekranında",
   },
   {
@@ -24,7 +24,7 @@ const PROJECTS: {
     work: "Web Sitesi",
     sector: "Sürücü Kursu",
     url: "https://ascw.caeldigital.com",
-    image: "/web-tasarim/ascw-kart.webp",
+    image: "/web-tasarim/ascw-vitrin.webp",
     alt: "Akdoğan Sürücü Kursu web sitesi dizüstü bilgisayar ekranında",
   },
   {
@@ -32,7 +32,7 @@ const PROJECTS: {
     work: "Web Sitesi",
     sector: "Pasta & Tatlı",
     url: "https://mitogusto.com.tr",
-    image: "/web-tasarim/mito-kart.webp",
+    image: "/web-tasarim/mito-vitrin.webp",
     alt: "Mito Gusto web sitesi dizüstü bilgisayar ekranında",
   },
   {
