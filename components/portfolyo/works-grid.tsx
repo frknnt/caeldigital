@@ -33,6 +33,7 @@ const HEPSI = "Tümü";
 /* Canlı sitesi olmayan işler, ilgili hizmet sayfasına yönlenir */
 const HIZMET_SAYFASI: Record<string, string> = {
   "Web sitesi": "/hizmetlerimiz/web-sitesi-tasarimi",
+  "UI tasarımı": "/hizmetlerimiz/web-sitesi-tasarimi",
   "Katalog tasarımı": "/hizmetlerimiz/grafik-tasarim",
   "Grafik tasarım": "/hizmetlerimiz/grafik-tasarim",
 };
@@ -45,9 +46,9 @@ function Gorsel({ m, className = "" }: { m: Marka; className?: string }) {
       {m.tip === "site" ? (
         <img
           src={m.gorsel}
-          alt={`${m.ad} web sitesinin ana sayfası`}
+          alt={`${m.ad} için hazırladığımız çalışma`}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
@@ -143,7 +144,7 @@ export default function WorksGrid({ markalar }: { markalar: Marka[] }) {
             Birlikte çalıştığımız markalar
           </h1>
           <p className="mt-4 text-[16px] leading-relaxed text-[#1a1a1a]/70 md:text-[17px]">
-            Web sitesi, katalog ve kurumsal kimlik çalışmalarımız.
+            Web sitesi, arayüz, katalog ve kurumsal kimlik çalışmalarımız.
           </p>
         </div>
 
@@ -184,7 +185,7 @@ export default function WorksGrid({ markalar }: { markalar: Marka[] }) {
           </div>
 
           {digerleri.length > 0 && (
-            <ul className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
+            <ul className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 md:mt-16">
               {digerleri.map((m) => (
                 <li key={m.id} className="works-card">
                   <Kart m={m} />

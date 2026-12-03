@@ -8,7 +8,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-/* Yayındaki web siteleri: ekran görüntüleri public/web-tasarim altında */
+/* Yayındaki web siteleri: tanıtım fotoğrafları public/web-tasarim altında */
 const SITES: Marka[] = [
   {
     id: "harmony",
@@ -18,7 +18,7 @@ const SITES: Marka[] = [
     sektor: "Konaklama, Macaristan",
     aciklama: "Dört dilde yayın yapan, müsaitlik sorgulayıp rezervasyon talebi alan bir villa sitesi.",
     hizmetler: ["Web sitesi"],
-    gorsel: "/web-tasarim/harmony-masaustu.webp",
+    gorsel: "/web-tasarim/harmony-kart.webp",
     tip: "site",
   },
   {
@@ -27,9 +27,9 @@ const SITES: Marka[] = [
     url: "https://rdb.caeldigital.com",
     alan: "rdb.caeldigital.com",
     sektor: "Ticari mekân tasarımı, İzmir",
-    aciklama: "Kafe ve ticari mekân projelerini sergileyen, proje görüşmesine yönlendiren bir marka sitesi.",
-    hizmetler: ["Web sitesi"],
-    gorsel: "/web-tasarim/rdb-masaustu.webp",
+    aciklama: "Kafe ve ticari mekân projelerini sergileyen, proje görüşmesine yönlendiren marka sitesinin arayüzünü tasarlayıp siteyi hayata geçirdik.",
+    hizmetler: ["UI tasarımı", "Web sitesi"],
+    gorsel: "/web-tasarim/rdb-ui-kart.webp",
     tip: "site",
   },
   {
@@ -40,7 +40,7 @@ const SITES: Marka[] = [
     sektor: "Sürücü kursu, Buca",
     aciklama: "Ehliyet sınıflarını ve eğitim sürecini anlatan, ön kayda yönlendiren bir kurum sitesi.",
     hizmetler: ["Web sitesi"],
-    gorsel: "/web-tasarim/ascw-masaustu.webp",
+    gorsel: "/web-tasarim/ascw-kart.webp",
     tip: "site",
   },
 ];
@@ -57,6 +57,7 @@ const VITRIN: { ad: RegExp; gorsel: string; url?: string; alan?: string }[] = [
   { ad: /^mito gusto/i, gorsel: "/web-tasarim/mito-kart.webp", url: "https://mitogusto.com.tr", alan: "mitogusto.com.tr" },
   /* Canlı sitesi yok: kart ilgili hizmet sayfasına yönlenir */
   { ad: /^as-?dem/i, gorsel: "/web-tasarim/asdem-katalog-kart.webp" },
+  { ad: /^f(ı|i)st(ı|i)k/i, gorsel: "/web-tasarim/fistik-kartvizit-kart.webp" },
 ];
 
 /* Aynı markaya ait işleri tek kartta toplar */
