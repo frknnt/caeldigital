@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { kapakAdresi } from "@/lib/blog-kapak";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -87,22 +88,20 @@ export async function generateMetadata({
       url: `https://caeldigital.com/blog/${blog.slug}`,
       siteName: "Cael Digital",
       locale: "tr_TR",
-      images: blog.cover_image_url
-        ? [
-            {
-              url: blog.cover_image_url,
-              width: 1200,
-              height: 630,
-              alt: blog.image_alt || blog.title,
-            },
-          ]
-        : undefined,
+      images: [
+        {
+          url: kapakAdresi(blog, "paylasim"),
+          width: 1200,
+          height: 630,
+          alt: blog.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: blog.cover_image_url ? [blog.cover_image_url] : undefined,
+      images: [kapakAdresi(blog, "paylasim")],
     },
   };
 }
@@ -361,8 +360,8 @@ export default async function BlogDetailPage({
                   >
                     <div className="aspect-[1.55/1] overflow-hidden rounded-[16px] bg-zinc-200">
                       <img
-                        src={post.cover_image_url || "/og-image.png"}
-                        alt={post.image_alt || post.title}
+                        src={kapakAdresi(post)}
+                        alt={post.title}
                         className="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
                       />
                     </div>

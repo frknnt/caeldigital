@@ -54,7 +54,7 @@ const ETIKET: Record<string, string> = {
 
 /* Veritabanındaki bazı markalar için hazırlanan tanıtım görseli ve canlı site adresi */
 const VITRIN: { ad: RegExp; gorsel: string; url?: string; alan?: string }[] = [
-  { ad: /^mito gusto/i, gorsel: "/web-tasarim/mito-vitrin.webp", url: "https://mitogusto.com.tr", alan: "mitogusto.com.tr" },
+  { ad: /^mito gusto/i, gorsel: "/web-tasarim/mito-vitrin-tam.webp", url: "https://mitogusto.com.tr", alan: "mitogusto.com.tr" },
   /* Canlı sitesi yok: kart ilgili hizmet sayfasına yönlenir */
   { ad: /^as-?dem/i, gorsel: "/web-tasarim/asdem-katalog-kart.webp" },
   { ad: /^f(ı|i)st(ı|i)k/i, gorsel: "/web-tasarim/fistik-kartvizit-kart.webp" },

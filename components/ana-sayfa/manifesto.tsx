@@ -57,14 +57,12 @@ export default function Manifesto() {
     <section className="bg-white px-5 py-24 md:px-10 md:py-32 desk:py-40">
       <p
         ref={ref}
-        aria-label={TEXT}
         className="mx-auto max-w-[920px] text-balance text-center text-[32px] font-medium leading-[1.15] tracking-[-0.035em] text-[#1a1a1a] md:text-[48px] desk:text-[56px]"
       >
         {WORDS.map((w, i) => (
           <span
             key={i}
             data-w
-            aria-hidden
             className="transition-opacity duration-150"
             style={{ opacity: 0.4 }}
           >

@@ -32,7 +32,7 @@ const PROJECTS: {
     work: "Web Sitesi",
     sector: "Pasta & Tatlı",
     url: "https://mitogusto.com.tr",
-    image: "/web-tasarim/mito-vitrin.webp",
+    image: "/web-tasarim/mito-vitrin-tam.webp",
     alt: "Mito Gusto web sitesi dizüstü bilgisayar ekranında",
   },
   {

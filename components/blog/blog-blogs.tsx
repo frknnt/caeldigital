@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
+import { kapakAdresi } from "@/lib/blog-kapak";
 
 /* Blog listesi: sayfa başı, kategori filtresi, öne çıkan son yazı ve diğer yazıların ızgarası.
    Site genelindeki beyaz, sade düzenle aynı ölçüleri kullanır. */
@@ -19,31 +20,39 @@ type BlogPost = {
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
-
-/* Kapak görseli olmayan yazılar için marka renklerinde yedek zemin */
-const FALLBACK = "radial-gradient(90% 90% at 15% 0%, #3d63ff 0%, #0b1f73 50%, #05070f 100%)";
 
 const tarih = (p: BlogPost) => {
   const d = p.published_at || p.created_at;
-  return d ? new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  return d
+    ? new Date(d).toLocaleDateString("tr-TR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
 };
 
-function Kapak({ post, className = "", oncelikli = false }: { post: BlogPost; className?: string; oncelikli?: boolean }) {
+function Kapak({
+  post,
+  className = "",
+  oncelikli = false,
+}: {
+  post: BlogPost;
+  className?: string;
+  oncelikli?: boolean;
+}) {
   return (
     <div
       className={`relative overflow-hidden rounded-[20px] bg-[#f2f4f7] ${className}`}
-      style={post.cover_image_url ? undefined : { background: FALLBACK }}
     >
-      {post.cover_image_url && (
-        <img
-          src={post.cover_image_url}
-          alt={post.image_alt || post.title}
-          loading={oncelikli ? "eager" : "lazy"}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-        />
-      )}
+      <img
+        src={kapakAdresi(post)}
+        alt={post.title}
+        loading={oncelikli ? "eager" : "lazy"}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+      />
     </div>
   );
 }
@@ -51,7 +60,9 @@ function Kapak({ post, className = "", oncelikli = false }: { post: BlogPost; cl
 export default async function BlogBlogs({ kategori }: { kategori?: string }) {
   const { data, error } = await supabase
     .from("blogs")
-    .select("id, category, title, slug, cover_image_url, image_alt, meta_description, published_at, created_at")
+    .select(
+      "id, category, title, slug, cover_image_url, image_alt, meta_description, published_at, created_at",
+    )
     .eq("status", "published")
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
@@ -60,7 +71,8 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
 
   const tumu = (data || []) as BlogPost[];
   const kategoriler = [...new Set(tumu.map((p) => p.category).filter(Boolean))];
-  const secili = kategori && kategoriler.includes(kategori) ? kategori : undefined;
+  const secili =
+    kategori && kategoriler.includes(kategori) ? kategori : undefined;
   const yazilar = secili ? tumu.filter((p) => p.category === secili) : tumu;
   const [one, ...digerleri] = yazilar;
 
@@ -75,7 +87,8 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
               Dijital pazarlama rehberleri
             </h1>
             <p className="mt-4 text-[16px] leading-relaxed text-[#1a1a1a]/70 md:text-[17px]">
-              Web tasarım, sosyal medya ve reklam yönetimi üzerine işletmenize yol gösterecek yazılar.
+              Web tasarım, sosyal medya ve reklam yönetimi üzerine işletmenize
+              yol gösterecek yazılar.
             </p>
           </div>
 
@@ -86,11 +99,15 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
                 return (
                   <Link
                     key={k ?? "tumu"}
-                    href={k ? `/blog?kategori=${encodeURIComponent(k)}` : "/blog"}
+                    href={
+                      k ? `/blog?kategori=${encodeURIComponent(k)}` : "/blog"
+                    }
                     scroll={false}
                     aria-current={aktif ? "page" : undefined}
                     className={`inline-flex h-9 items-center rounded-full px-4 text-[14px] transition-colors ${
-                      aktif ? "bg-[#1a1a1a] text-white" : "bg-[#f2f4f7] text-[#1a1a1a] hover:bg-[#e6e9ee]"
+                      aktif
+                        ? "bg-[#1a1a1a] text-white"
+                        : "bg-[#f2f4f7] text-[#1a1a1a] hover:bg-[#e6e9ee]"
                     }`}
                   >
                     {k ?? "Tümü"}
@@ -113,7 +130,11 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
                 href={`/blog/${one.slug}`}
                 className="group grid gap-6 rounded-[28px] bg-[#f2f4f7] p-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:p-4"
               >
-                <Kapak post={one} oncelikli className="aspect-[4/3] md:aspect-auto md:min-h-[380px]" />
+                <Kapak
+                  post={one}
+                  oncelikli
+                  className="aspect-[4/3] md:aspect-auto md:min-h-[380px]"
+                />
                 <div className="flex flex-col justify-between gap-8 px-3 pb-4 md:py-6 md:pl-0 md:pr-8">
                   <div>
                     <p className="text-[14px] text-[#6b6b6b]">
@@ -123,12 +144,19 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
                       {one.title}
                     </h2>
                     {one.meta_description && (
-                      <p className="mt-4 line-clamp-3 text-[16px] leading-[1.6] text-[#1a1a1a]/70">{one.meta_description}</p>
+                      <p className="mt-4 line-clamp-3 text-[16px] leading-[1.6] text-[#1a1a1a]/70">
+                        {one.meta_description}
+                      </p>
                     )}
                   </div>
                   <span className="inline-flex h-11 w-max items-center gap-2 rounded-full bg-[#1a1a1a] px-5 text-[15px] text-white transition-colors group-hover:bg-[#1a1a1a]/85">
                     Yazıyı okuyun
-                    <ArrowRight size={16} strokeWidth={1.75} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+                    <ArrowRight
+                      size={16}
+                      strokeWidth={1.75}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
                   </span>
                 </div>
               </Link>
@@ -148,7 +176,9 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
                         {post.title}
                       </h2>
                       {post.meta_description && (
-                        <p className="mt-2 line-clamp-2 text-[15px] leading-[1.55] text-[#6b6b6b]">{post.meta_description}</p>
+                        <p className="mt-2 line-clamp-2 text-[15px] leading-[1.55] text-[#6b6b6b]">
+                          {post.meta_description}
+                        </p>
                       )}
                     </Link>
                   </li>
