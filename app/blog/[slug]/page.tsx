@@ -35,6 +35,8 @@ type ContentBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] };
 
+export const revalidate = 300;
+
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -58,7 +60,7 @@ export async function generateMetadata({
 
   if (!blog) {
     return {
-      title: "Blog Yazısı Bulunamadı | Cael Digital",
+      title: { absolute: "Blog Yazısı Bulunamadı | Cael Digital" },
       description: "Aradığınız blog yazısı bulunamadı.",
     };
   }
@@ -69,7 +71,8 @@ export async function generateMetadata({
     "Cael Digital blogunda web tasarım, sosyal medya yönetimi ve reklam yönetimi hakkında içerikler.";
 
   return {
-    title,
+    // "absolute": layout'taki "%s | Cael Digital" şablonunun ikinci kez eklenmesini engeller
+    title: { absolute: title },
     description,
     keywords: blog.seo_keywords
       ? blog.seo_keywords.split(",").map((keyword: string) => keyword.trim())
@@ -358,7 +361,7 @@ export default async function BlogDetailPage({
                   >
                     <div className="aspect-[1.55/1] overflow-hidden rounded-[16px] bg-zinc-200">
                       <img
-                        src={post.cover_image_url || "/blog/website-design-1.jpg"}
+                        src={post.cover_image_url || "/og-image.png"}
                         alt={post.image_alt || post.title}
                         className="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
                       />

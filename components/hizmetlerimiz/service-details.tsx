@@ -9,28 +9,28 @@ const servicesList = [
     title: "Web Hizmetleri", 
     description: "Markanızın dijital vitrinini modern, hızlı ve kullanıcı dostu web siteleriyle güçlendiriyoruz. Kurumsal web sitelerinden landing page tasarımlarına, mobil uyumlu arayüzlerden yönetilebilir altyapılara kadar tüm süreci markanıza özel şekilde planlıyoruz.", 
     tag: ["E-Ticaret","Kurumsal Web Tasarım", "Mobil Uyumlu Tasarım", "UI&UX","SEO Uyumlu Altyapı"],
-    image: "/webhizmetleri.png" // 1. hizmetin görseli
+    image: "/webhizmetleri.webp" // 1. hizmetin görseli
   },
   { 
     id: "02", 
     title: "Sosyal Medya Yönetimi", 
     description: "Markanızın sosyal medyada düzenli, profesyonel ve güven veren bir görünüm kazanması için içerik planlama, görsel tasarım, metin yazımı ve paylaşım sürecini stratejik şekilde yönetiyoruz. Sadece paylaşım yapmakla kalmıyor, markanızın dijital dilini oluşturuyoruz.", 
     tag: ["İçerik Planlama", "Post & Story Tasarımı", "Profil Düzenleme","Etkileşim Yönetimi","Aylık Raporlama"],
-    image: "/sosyalmedyayonetimi.png" // 2. hizmetin görseli
+    image: "/sosyalmedyayonetimi.webp" // 2. hizmetin görseli
   },
   { 
     id: "03", 
     title: "Meta Reklam Yönetimi", 
     description: "Instagram ve Facebook reklamlarınızı doğru hedef kitle, doğru kreatif ve doğru bütçe yönetimiyle profesyonel şekilde hazırlıyoruz. Amacımız yalnızca görünürlük sağlamak değil; markanız için mesaj, trafik, satış veya potansiyel müşteri odaklı sonuçlar üretmek.", 
     tag: ["Instagram Reklamları", "Facebook Reklamları", "Hedef Kitle Analizi","Bütçe Optimizasyonu","Performans Takibi"],
-    image: "/metareklamyonetimi2.png" // 3. hizmetin görseli
+    image: "/metareklamyonetimi2.webp" // 3. hizmetin görseli
   },
   { 
     id: "04", 
     title: "Grafik Tasarım", 
     description: "Markanızın görsel kimliğini güçlendiren, dikkat çekici ve profesyonel tasarımlar hazırlıyoruz. Sosyal medya görsellerinden reklam kreatiflerine, kurumsal kimlik çalışmalarından kampanya tasarımlarına kadar markanızın her temas noktasında güçlü görünmesini sağlıyoruz.", 
     tag: ["Sosyal Medya Tasarımları", "Logo Tasarımı", "Kurumsal Kimlik","Reklam Kreatifleri","Kampanya Tasarımları"],
-    image: "/grafiktasarim.png" // 4. hizmetin görseli
+    image: "/grafiktasarim.webp" // 4. hizmetin görseli
   },
 ];
 

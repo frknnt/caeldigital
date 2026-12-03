@@ -1,137 +1,141 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
-
-type PortfolioItem = {
-  id: string;
-  image_url: string | null;
-  brand_name: string;
-  description: string;
-  service: string;
-  sector: string;
-  is_published: boolean;
-  sort_order: number;
-  created_at: string;
-};
+import WorksGrid, { type Marka, type Work } from "./works-grid";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export default function WorksDetails() {
-  const [works, setWorks] = useState<PortfolioItem[]>([]);
-  const [loading, setLoading] = useState(true);
+/* Yayındaki web siteleri: ekran görüntüleri public/web-tasarim altında */
+const SITES: Marka[] = [
+  {
+    id: "harmony",
+    ad: "Harmony Balaton Villa",
+    url: "https://harmonybalatonvilla.com",
+    alan: "harmonybalatonvilla.com",
+    sektor: "Konaklama, Macaristan",
+    aciklama: "Dört dilde yayın yapan, müsaitlik sorgulayıp rezervasyon talebi alan bir villa sitesi.",
+    hizmetler: ["Web sitesi"],
+    gorsel: "/web-tasarim/harmony-masaustu.webp",
+    tip: "site",
+  },
+  {
+    id: "rdb",
+    ad: "Red Design Building",
+    url: "https://rdb.caeldigital.com",
+    alan: "rdb.caeldigital.com",
+    sektor: "Ticari mekân tasarımı, İzmir",
+    aciklama: "Kafe ve ticari mekân projelerini sergileyen, proje görüşmesine yönlendiren bir marka sitesi.",
+    hizmetler: ["Web sitesi"],
+    gorsel: "/web-tasarim/rdb-masaustu.webp",
+    tip: "site",
+  },
+  {
+    id: "ascw",
+    ad: "Akdoğan Sürücü Kursu",
+    url: "https://ascw.caeldigital.com",
+    alan: "ascw.caeldigital.com",
+    sektor: "Sürücü kursu, Buca",
+    aciklama: "Ehliyet sınıflarını ve eğitim sürecini anlatan, ön kayda yönlendiren bir kurum sitesi.",
+    hizmetler: ["Web sitesi"],
+    gorsel: "/web-tasarim/ascw-masaustu.webp",
+    tip: "site",
+  },
+];
 
-  useEffect(() => {
-    const fetchWorks = async () => {
-      const { data, error } = await supabase
-        .from("portfolios")
-        .select("*")
-        .eq("is_published", true)
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false });
+/* Veritabanındaki hizmet adlarını sayfadaki etiketlere çevirir */
+const ETIKET: Record<string, string> = {
+  "Web Site Kurulumu": "Web sitesi",
+  "Katalog Tasarımı": "Katalog tasarımı",
+  "Grafik Tasarım": "Grafik tasarım",
+};
 
-      if (error) {
-        console.log("Portfolio fetch error:", error.message);
-        setLoading(false);
-        return;
-      }
+/* Veritabanındaki bazı markalar için hazırlanan tanıtım görseli ve canlı site adresi */
+const VITRIN: { ad: RegExp; gorsel: string; url?: string; alan?: string }[] = [
+  { ad: /^mito gusto/i, gorsel: "/web-tasarim/mito-kart.webp", url: "https://mitogusto.com.tr", alan: "mitogusto.com.tr" },
+  /* Canlı sitesi yok: kart ilgili hizmet sayfasına yönlenir */
+  { ad: /^as-?dem/i, gorsel: "/web-tasarim/asdem-katalog-kart.webp" },
+];
 
-      setWorks((data || []) as PortfolioItem[]);
-      setLoading(false);
-    };
+/* Aynı markaya ait işleri tek kartta toplar */
+function markalaraAyir(works: Work[]): Marka[] {
+  const harita = new Map<string, Marka>();
+  for (const w of works) {
+    const hizmet = ETIKET[w.service] ?? w.service;
+    const m = harita.get(w.brand_name);
+    if (m) {
+      if (!m.hizmetler.includes(hizmet)) m.hizmetler.push(hizmet);
+      continue;
+    }
+    const vitrin = VITRIN.find((v) => v.ad.test(w.brand_name));
+    harita.set(w.brand_name, {
+      id: w.id,
+      ad: w.brand_name,
+      sektor: w.sector,
+      aciklama: w.description,
+      hizmetler: [hizmet],
+      gorsel: vitrin?.gorsel ?? (w.image_url || "/mitogustologo.png"),
+      tip: vitrin ? "site" : "logo",
+      url: vitrin?.url,
+      alan: vitrin?.alan,
+    });
+  }
+  return [...harita.values()];
+}
 
-    fetchWorks();
-  }, []);
+const WRAP = "mx-auto max-w-[1100px]";
+
+export default async function WorksDetails() {
+  const { data, error } = await supabase
+    .from("portfolios")
+    .select("id,image_url,brand_name,description,service,sector")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Portfolio fetch error:", error.message);
+  }
+
+  const markalar = [...SITES, ...markalaraAyir((data || []) as Work[])];
 
   return (
-    <main className="min-h-screen px-4 py-20 text-[#0b0b0f] sm:px-6 lg:px-10">
-      <section className="mx-auto max-w-7xl">
-        <div className="mb-10 flex justify-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-gray-100 bg-white px-4 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-            <div className="h-1.5 w-1.5 rounded-full bg-[#093efe]" />
-            <span className="text-[0.85rem] font-bold tracking-wide text-[#093efe]">
-              İşlerimiz
-            </span>
-          </div>
+    <>
+      {/* Giriş ve işler */}
+      <section className="px-5 pb-20 pt-28 md:px-10 md:pb-28 md:pt-36">
+        <div className={WRAP}>
+          <WorksGrid markalar={markalar} />
         </div>
-
-        <div className="mb-12 text-center">
-          <h1 className="text-4xl font-semibold tracking-normal sm:text-5xl">
-            Öne Çıkan Çalışmalar
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-zinc-500 sm:text-base">
-            Cael Digital olarak web site kurulumu, sosyal medya yönetimi ve
-            reklam yönetimi alanlarında hazırladığımız seçili projeler.
-          </p>
-        </div>
-
-        {loading ? (
-          <div className="py-20 text-center text-lg font-semibold text-zinc-500">
-            Portfolyo yükleniyor...
-          </div>
-        ) : works.length === 0 ? (
-          <div className="py-20 text-center text-lg font-semibold text-zinc-500">
-            Henüz yayınlanmış portfolyo bulunmuyor.
-          </div>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {works.map((work) => (
-              <article
-                key={work.id}
-                className="group rounded-[28px] border border-white bg-white p-3 shadow-[0_10px_24px_rgba(0,0,0,0.13)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.16)]"
-              >
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] bg-white">
-                  <img
-                    src={work.image_url || "/mitogustologo.png"}
-                    alt={work.brand_name}
-                    className="h-full w-full bg-white object-contain transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="px-4 pb-5 pt-5 sm:px-6">
-                  <div className="border-t border-zinc-300 pt-6">
-                    <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr_0.8fr_0.55fr]">
-                      <h2 className="text-3xl font-semibold leading-tight tracking-normal sm:text-4xl xl:text-3xl">
-                        {work.brand_name}
-                      </h2>
-
-                      <div>
-                        <p className="text-xs font-medium uppercase text-zinc-400">
-                          Açıklama
-                        </p>
-                        <p className="mt-1 text-sm font-medium leading-5">
-                          {work.description}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-medium uppercase text-zinc-400">
-                          Hizmetler
-                        </p>
-                        <p className="mt-1 text-sm font-medium leading-5">
-                          {work.service}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-medium uppercase text-zinc-400">
-                          Sektör
-                        </p>
-                        <p className="mt-1 text-sm font-medium leading-5">
-                          {work.sector}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
       </section>
-    </main>
+
+      {/* Kapanış: hizmet sayfalarıyla aynı geçişli kutu */}
+      <section className="px-5 pb-24 md:px-10 md:pb-32">
+        <div
+          className={`${WRAP} flex flex-col gap-8 overflow-hidden rounded-[28px] px-7 py-10 text-white md:flex-row md:items-end md:justify-between md:px-14 md:py-16`}
+          style={{ background: "radial-gradient(120% 140% at 10% 0%, #3d63ff 0%, #1638c9 22%, #0b1f73 48%, #060c2a 78%, #05070f 100%)" }}
+        >
+          <div>
+            <p className="text-[14px] text-white/65">Birlikte başlayalım</p>
+            <h2 className="mt-3 max-w-[560px] text-[30px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[42px]">
+              Sıradaki iş sizin markanız olsun
+            </h2>
+            <p className="mt-4 max-w-[500px] text-[16px] leading-[1.6] text-white/75">
+              30 dakikalık tanışma görüşmesinde ihtiyacınızı dinleyip size uygun kapsamı netleştirelim.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2.5">
+            <Link href="/#tanisma" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[15px] text-[#0c0c0d] transition-colors hover:bg-white/85">
+              Görüşme planlayın
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden />
+            </Link>
+            <Link href="/iletisim" className="inline-flex h-11 items-center rounded-full bg-white/10 px-6 text-[15px] text-white ring-1 ring-white/20 transition-colors hover:bg-white/15">
+              Teklif alın
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

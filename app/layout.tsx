@@ -1,6 +1,20 @@
 import type { Metadata } from "next";
 import MetaPixel from "@/components/shared/meta-pixel";
+import CookieConsentBanner from "@/components/shared/cookie-consent";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const mazzard = localFont({
+  src: [
+    { path: "./fonts/mazzard/MazzardH-Light.otf", weight: "300", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Regular.otf", weight: "400", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Medium.otf", weight: "500", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-SemiBold.otf", weight: "600", style: "normal" },
+    { path: "./fonts/mazzard/MazzardH-Bold.otf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-mazzard",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://caeldigital.com"),
@@ -21,9 +35,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Cael Digital" }],
   creator: "Cael Digital",
   publisher: "Cael Digital",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "tr_TR",
@@ -34,7 +45,7 @@ export const metadata: Metadata = {
       "Web site kurulumu, sosyal medya yönetimi ve reklam yönetimi hizmetleriyle markanızı dijitalde büyütüyoruz.",
     images: [
       {
-        url: "/caeldigitallogo.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Cael Digital",
@@ -46,7 +57,7 @@ export const metadata: Metadata = {
     title: "Cael Digital | Dijital Ajans",
     description:
       "Web site kurulumu, sosyal medya yönetimi ve reklam yönetimi hizmetleri.",
-    images: ["/caeldigitallogo.png"],
+    images: ["/og-image.png"],
   },
   icons: {
     icon: [
@@ -58,16 +69,39 @@ export const metadata: Metadata = {
   },
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: "Cael Digital",
+  url: "https://caeldigital.com",
+  logo: "https://caeldigital.com/caeldigitallogok.png",
+  image: "https://caeldigital.com/og-image.png",
+  description:
+    "Web site kurulumu, sosyal medya yönetimi ve reklam yönetimi hizmetleri sunan dijital ajans.",
+  email: "destek@caeldigital.com",
+  telephone: "+90 544 633 43 57",
+  areaServed: "TR",
+  sameAs: [
+    "https://instagram.com/caeldigitalcom",
+    "https://www.facebook.com/profile.php?id=61574537097317",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr">
-      <body className="antialiased">
+    <html lang="tr" className={mazzard.variable}>
+      <body className={`${mazzard.className} antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <MetaPixel />
         {children}
+        <CookieConsentBanner />
       </body>
     </html>
   );

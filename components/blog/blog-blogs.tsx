@@ -1,9 +1,9 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
+
+/* Blog listesi: sayfa başı, kategori filtresi, öne çıkan son yazı ve diğer yazıların ızgarası.
+   Site genelindeki beyaz, sade düzenle aynı ölçüleri kullanır. */
 
 type BlogPost = {
   id: string;
@@ -12,7 +12,7 @@ type BlogPost = {
   slug: string;
   cover_image_url: string | null;
   image_alt: string | null;
-  status: "draft" | "published";
+  meta_description: string | null;
   published_at: string | null;
   created_at: string;
 };
@@ -22,78 +22,142 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export default function BlogBlogs() {
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+/* Kapak görseli olmayan yazılar için marka renklerinde yedek zemin */
+const FALLBACK = "radial-gradient(90% 90% at 15% 0%, #3d63ff 0%, #0b1f73 50%, #05070f 100%)";
 
-  useEffect(() => {
-    const fetchBlogPosts = async () => {
-      const { data, error } = await supabase
-        .from("blogs")
-        .select(
-          "id, category, title, slug, cover_image_url, image_alt, status, published_at, created_at"
-        )
-        .eq("status", "published")
-        .order("published_at", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false });
+const tarih = (p: BlogPost) => {
+  const d = p.published_at || p.created_at;
+  return d ? new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
+};
 
-      if (error) {
-        console.log("Blog fetch error:", error.message);
-        setLoading(false);
-        return;
-      }
+function Kapak({ post, className = "", oncelikli = false }: { post: BlogPost; className?: string; oncelikli?: boolean }) {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-[20px] bg-[#f2f4f7] ${className}`}
+      style={post.cover_image_url ? undefined : { background: FALLBACK }}
+    >
+      {post.cover_image_url && (
+        <img
+          src={post.cover_image_url}
+          alt={post.image_alt || post.title}
+          loading={oncelikli ? "eager" : "lazy"}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+        />
+      )}
+    </div>
+  );
+}
 
-      setBlogPosts((data || []) as BlogPost[]);
-      setLoading(false);
-    };
+export default async function BlogBlogs({ kategori }: { kategori?: string }) {
+  const { data, error } = await supabase
+    .from("blogs")
+    .select("id, category, title, slug, cover_image_url, image_alt, meta_description, published_at, created_at")
+    .eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
 
-    fetchBlogPosts();
-  }, []);
+  if (error) console.error("Blog fetch error:", error.message);
+
+  const tumu = (data || []) as BlogPost[];
+  const kategoriler = [...new Set(tumu.map((p) => p.category).filter(Boolean))];
+  const secili = kategori && kategoriler.includes(kategori) ? kategori : undefined;
+  const yazilar = secili ? tumu.filter((p) => p.category === secili) : tumu;
+  const [one, ...digerleri] = yazilar;
 
   return (
-    <main className="min-h-screen px-5 py-24 text-[#08080c] sm:px-8 lg:px-12">
-      <section className="mx-auto max-w-[1500px] pt-24">
-        {loading ? (
-          <div className="py-24 text-center text-lg font-semibold text-zinc-500">
-            Bloglar yükleniyor...
+    <section className="px-5 pb-24 pt-28 md:px-10 md:pb-32 md:pt-36">
+      <div className="mx-auto max-w-[1100px] text-[#1a1a1a]">
+        {/* Sayfa başı */}
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-[620px]">
+            <p className="text-[14px] text-[#6b6b6b]">Blog</p>
+            <h1 className="mt-3 text-[36px] font-semibold leading-[1.05] tracking-[-0.04em] md:text-[52px]">
+              Dijital pazarlama rehberleri
+            </h1>
+            <p className="mt-4 text-[16px] leading-relaxed text-[#1a1a1a]/70 md:text-[17px]">
+              Web tasarım, sosyal medya ve reklam yönetimi üzerine işletmenize yol gösterecek yazılar.
+            </p>
           </div>
-        ) : blogPosts.length === 0 ? (
-          <div className="py-24 text-center text-lg font-semibold text-zinc-500">
+
+          {kategoriler.length > 1 && (
+            <nav aria-label="Kategoriler" className="flex flex-wrap gap-2">
+              {[undefined, ...kategoriler].map((k) => {
+                const aktif = k === secili;
+                return (
+                  <Link
+                    key={k ?? "tumu"}
+                    href={k ? `/blog?kategori=${encodeURIComponent(k)}` : "/blog"}
+                    scroll={false}
+                    aria-current={aktif ? "page" : undefined}
+                    className={`inline-flex h-9 items-center rounded-full px-4 text-[14px] transition-colors ${
+                      aktif ? "bg-[#1a1a1a] text-white" : "bg-[#f2f4f7] text-[#1a1a1a] hover:bg-[#e6e9ee]"
+                    }`}
+                  >
+                    {k ?? "Tümü"}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+        </div>
+
+        {!one ? (
+          <p className="mt-16 rounded-[20px] bg-[#f2f4f7] px-6 py-16 text-center text-[16px] text-[#1a1a1a]/60">
             Henüz yayınlanmış blog yazısı bulunmuyor.
-          </div>
+          </p>
         ) : (
-          <div className="grid gap-x-10 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
-            {blogPosts.map((post) => (
-              <article key={post.id} className="group">
-                <Link href={`/blog/${post.slug}`} className="block">
-                  <div className="relative aspect-[1.39/1] overflow-hidden rounded-[10px] bg-zinc-300">
-                    <img
-                      src={post.cover_image_url || "/blog/website-design-1.jpg"}
-                      alt={post.image_alt || post.title}
-                      className="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
-                    />
-                  </div>
-
-                  <div className="px-6 pt-8 sm:px-7">
-                    <p className="text-[20px] font-medium leading-none text-zinc-500">
-                      {post.category}
+          <>
+            {/* Öne çıkan: en son yazı */}
+            <article className="mt-12 md:mt-16">
+              <Link
+                href={`/blog/${one.slug}`}
+                className="group grid gap-6 rounded-[28px] bg-[#f2f4f7] p-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 md:p-4"
+              >
+                <Kapak post={one} oncelikli className="aspect-[4/3] md:aspect-auto md:min-h-[380px]" />
+                <div className="flex flex-col justify-between gap-8 px-3 pb-4 md:py-6 md:pl-0 md:pr-8">
+                  <div>
+                    <p className="text-[14px] text-[#6b6b6b]">
+                      {one.category} · {tarih(one)}
                     </p>
-
-                    <h2 className="mt-5 text-[28px] font-semibold leading-tight tracking-normal text-[#08080c] lg:text-[30px]">
-                      {post.title}
+                    <h2 className="mt-3 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[34px]">
+                      {one.title}
                     </h2>
-
-                    <div className="mt-6 inline-flex h-[66px] items-center gap-4 rounded-full border border-white/90 bg-white px-8 text-[18px] font-semibold text-[#15151a] shadow-[0_4px_0_rgba(0,0,0,0.08),0_9px_18px_rgba(0,0,0,0.14)] transition duration-300 group-hover:-translate-y-0.5">
-                      Devamını Oku
-                      <ArrowUpRight size={22} strokeWidth={1.8} />
-                    </div>
+                    {one.meta_description && (
+                      <p className="mt-4 line-clamp-3 text-[16px] leading-[1.6] text-[#1a1a1a]/70">{one.meta_description}</p>
+                    )}
                   </div>
-                </Link>
-              </article>
-            ))}
-          </div>
+                  <span className="inline-flex h-11 w-max items-center gap-2 rounded-full bg-[#1a1a1a] px-5 text-[15px] text-white transition-colors group-hover:bg-[#1a1a1a]/85">
+                    Yazıyı okuyun
+                    <ArrowRight size={16} strokeWidth={1.75} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+                  </span>
+                </div>
+              </Link>
+            </article>
+
+            {/* Diğer yazılar */}
+            {digerleri.length > 0 && (
+              <ul className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
+                {digerleri.map((post) => (
+                  <li key={post.id}>
+                    <Link href={`/blog/${post.slug}`} className="group block">
+                      <Kapak post={post} className="aspect-[4/3]" />
+                      <p className="mt-5 text-[14px] text-[#8a8a8a]">
+                        {post.category} · {tarih(post)}
+                      </p>
+                      <h2 className="mt-2 text-[19px] font-medium leading-[1.35] tracking-[-0.03em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                        {post.title}
+                      </h2>
+                      {post.meta_description && (
+                        <p className="mt-2 line-clamp-2 text-[15px] leading-[1.55] text-[#6b6b6b]">{post.meta_description}</p>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }

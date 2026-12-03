@@ -1,11 +1,16 @@
 import Header from "../components/layout/header";
 import Footer from "../components/layout/footer";
 import Hero from "../components/ana-sayfa/hero";
-import Hakkimizda from "../components/ana-sayfa/hakkimizda";
-import Hizmetlerimiz from "../components/ana-sayfa/hizmetlerimiz";
-import Portfolio from "../components/ana-sayfa/portfolyo";
-import Iletisim from "../components/ana-sayfa/iletisim";
+import Manifesto from "../components/ana-sayfa/manifesto";
+import HizmetVitrini from "../components/ana-sayfa/hizmet-vitrini";
+import Calismalar from "../components/ana-sayfa/calismalar";
+import SssIletisim from "../components/ana-sayfa/sss-iletisim";
+import TanismaTakvimi from "../components/ana-sayfa/tanisma-takvimi";
+import SonRehberler from "../components/ana-sayfa/son-rehberler";
 import type { Metadata } from "next";
+
+// Son blog yazıları 5 dakikada bir yenilenir.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Cael Digital | Web Tasarım, Sosyal Medya ve Reklam Yönetimi",
@@ -18,25 +23,19 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="bg-[#111111] min-h-screen text-white font-sans selection:bg-red-500 selection:text-white">
+    <div className="bg-white min-h-screen text-[#1a1a1a] font-sans selection:bg-[#093efe] selection:text-white">
       <Header />
       
       <main>
         <Hero />
-        <Hakkimizda />
+        <Manifesto />
+        <HizmetVitrini />
         
-        {/* Beyaz alana geçiş bölgesi */}
-        <div className="bg-[#f8f9fa]">
-          <div className="bg-white text-black rounded-t-[40px] md:rounded-t-[80px] overflow-hidden">
-          <Hizmetlerimiz />
-          <Portfolio />
-          </div>
-        </div>
+        <Calismalar />
         
-        {/* Tekrar siyah alana geçiş */}
-        <div className="bg-[#111111] text-white">
-          <Iletisim />
-        </div>
+        <SssIletisim />
+        <TanismaTakvimi />
+        <SonRehberler />
       </main>
 
       <Footer />

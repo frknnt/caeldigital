@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
         <div className="w-full max-w-[520px]">
           <div className="mb-10 lg:hidden">
             <img
-              src="/caeldigitallogo.png"
+              src="/caeldigitallogok.png"
               alt="Cael Digital"
               className="h-[48px] w-auto object-contain"
             />

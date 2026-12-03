@@ -1,78 +1,190 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles, ArrowDown } from "lucide-react";
+import { useRef, useState } from "react";
+import PixelIcon from "../shared/pixel-icon";
+
+/* Müşteri logoları: beyaz, şeffaf zeminli. h: logonun şeritteki yüksekliği */
+const LOGOS = [
+  { src: "/musteriler/harmony.png", ad: "Harmony Balaton Villa", h: "h-[30px]" },
+  { src: "/musteriler/akdogan.png", ad: "Akdoğan Sürücü Kursu", h: "h-[40px]" },
+  { src: "/musteriler/mito-gusto.png", ad: "Mito Gusto", h: "h-[38px]" },
+  { src: "/musteriler/asdem.png", ad: "AS-DEM", h: "h-[34px]" },
+  { src: "/musteriler/red-design-building.png", ad: "Red Design Building", h: "h-[30px]" },
+  { src: "/musteriler/fistik-besitarim.png", ad: "Fıstık Besi&Tarım", h: "h-[36px]" },
+];
+
+/* Alt kısımdaki kademeli bulanıklık katmanları (8 kat, her biri bir öncekinin iki katı). */
+const BLUR_LAYERS = Array.from({ length: 8 }, (_, i) => {
+  const s = i * 12.5;
+  return {
+    blur: 0.0390625 * 2 ** i,
+    mask: `linear-gradient(rgba(0,0,0,0) ${s}%, #000 ${s + 12.5}%, #000 ${s + 25}%, rgba(0,0,0,0) ${s + 37.5}%)`,
+  };
+});
 
 export default function Hero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const [cursorOn, setCursorOn] = useState(false);
+
+  const fineMouse = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const moveCursor = (e: React.MouseEvent<HTMLElement>) => {
+    const el = cursorRef.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const r = box.getBoundingClientRect();
+    el.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px) translate(-50%, -50%)`;
+  };
+
+  const onCardEnter = (e: React.MouseEvent<HTMLElement>) => {
+    if (!fineMouse()) return;
+    videoRef.current?.pause();
+    moveCursor(e);
+    setCursorOn(true);
+  };
+
+  const onCardLeave = () => {
+    setCursorOn(false);
+    videoRef.current?.play().catch(() => {});
+  };
+
   return (
-    <section className="relative min-h-screen flex flex-col items-center pt-40 pb-20 overflow-hidden bg-[#f8f9fa]">
-      <div className="absolute inset-0 z-0">
-        {/* Görselin tam yolunu kendi projendeki klasöre göre güncelleyebilirsin (örn: /assets/images/hero-bg.jpg) */}
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-100 via-gray-50 to-red-50/30"></div>
-        {/* Eğer arka plan resmi varsa bu img etiketini kullan: */}
-        {/* <img src="/assets/images/backgrounds/hero-bg.jpg" alt="Background" className="w-full h-full object-cover opacity-80" /> */}
-      </div>
-
-      <div className="container mx-auto px-4 relative z-10 text-center flex flex-col items-center">
-        
-        <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-8 md:mb-10">
-          <Sparkles className="w-4 h-4 text-[#093efe]" />
-          <span className="text-sm font-bold text-[#093efe] tracking-wide">Dijital Ajansınız</span>
+    <section className="sp-hero bg-white p-3">
+      <div className="relative isolate overflow-hidden rounded-[20px] bg-[#f0f0f0] px-5 pb-10 pt-[130px] md:px-10 md:pt-[150px] desk:min-h-[max(700px,calc(100svh-24px))] desk:pb-[160px] desk:pt-[190px]">
+        {/* Arka plan görseli + alt karartma ve kademeli bulanıklık */}
+        <div className="absolute inset-0 -z-10">
+          <img
+            src="/hero/hero-bg.png"
+            alt=""
+            className="sp-appear-bg absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-x-0 bottom-0 top-[48.5%] bg-[linear-gradient(rgba(31,31,31,0)_0%,rgba(26,26,26,0.6)_100%)]">
+            {BLUR_LAYERS.map((l, i) => (
+              <div
+                key={i}
+                className="absolute inset-0"
+                style={{
+                  zIndex: i + 1,
+                  backdropFilter: `blur(${l.blur}px)`,
+                  WebkitBackdropFilter: `blur(${l.blur}px)`,
+                  maskImage: l.mask,
+                  WebkitMaskImage: l.mask,
+                }}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* Ana Başlık */}
-        <h1 className="text-[2.75rem] leading-[1.1] md:text-7xl lg:text-[5.5rem] font-bold tracking-tight text-[#222d36] mb-8 flex flex-col items-center">
-          <span className="block mb-2 md:mb-4">Dijital Çağın Yaratıcı ve</span>
-          
-          <span className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
-            <span>Yenilikçi Ajansı</span>
-            
-            {/* Etrafında İkonların Uçuştuğu Kırmızı Hap (Pill) */}
-            <div className="relative inline-flex items-center justify-center w-28 h-12 md:w-40 md:h-[4.5rem] bg-gradient-to-r from-blue-700 to-blue-800 rounded-full shadow-[0_0_40px_rgba(239,68,68,0.4)] ml-2 md:ml-4 mt-2 md:mt-0">
-              {/* Uçuşan İkonlar (Görsel yollarını kendi projene göre ayarla) */}
-              <img 
-                src="/meta.webp" 
-                alt="Meta" 
-                className="absolute -top-4 -left-4 md:-top-6 md:-left-6 w-10 h-10 md:w-14 md:h-14 drop-shadow-xl -rotate-12 hover:rotate-0 transition-transform duration-300"
+        <div className="relative flex flex-col gap-10 desk:flex-row desk:items-center desk:justify-between">
+          {/* Sol: başlık, açıklama, buton */}
+          <div className="relative z-[4]">
+            <h1 className="sp-appear sp-d-05 max-w-[500px] text-[45px] font-medium leading-[1.1] tracking-[-0.04em] text-[rgba(26,26,26,0.4)] md:text-[56px] desk:text-[70px]">
+              Markanı büyüt.
+              <span className="text-[#1a1a1a]"> Dijitalde öne çık.</span>
+            </h1>
+            <p className="sp-appear sp-d-07 mt-3.5 max-w-[390px] text-[16px] font-light leading-6 tracking-[0.02em] text-[#1a1a1a]">
+              Web tasarım, sosyal medya ve Meta reklam yönetimini tek bir akışta
+              topluyoruz.
+            </p>
+            <Link
+              href="/iletisim"
+              className="sp-appear sp-d-09 group relative mt-[26px] inline-flex h-[65px] min-w-[200px] items-center gap-[26px] whitespace-nowrap rounded-2xl bg-[#1a1a1a] py-[3px] pl-[3px] pr-6"
+            >
+              {/* Hover'da beyaz kutu butonun tamamına yayılır; yazı ve ikon içine geçer */}
+              <span className="absolute inset-y-[3px] left-[3px] z-[1] flex w-[65px] items-center justify-center overflow-hidden rounded-[14px] bg-white transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-[calc(100%-6px)]">
+                <span aria-hidden className="max-w-0 overflow-hidden text-[16px] leading-6 text-[#1a1a1a] opacity-0 transition-[max-width,opacity,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:mr-2.5 group-hover:max-w-[160px] group-hover:opacity-100">
+                  Hemen Başla
+                </span>
+                <PixelIcon />
+              </span>
+              <span aria-hidden className="h-[59px] w-[65px] shrink-0" />
+              <span className="text-[16px] leading-6 text-white">Hemen Başla</span>
+            </Link>
+          </div>
+
+          {/* Sağ: dönen model videolu kart */}
+          <div className="sp-appear-card relative z-[5] w-full md:w-[320px] desk:shrink-0">
+            <Link
+              href="/portfolyo"
+              onMouseEnter={onCardEnter}
+              onMouseMove={moveCursor}
+              onMouseLeave={onCardLeave}
+              className="group relative flex flex-col overflow-hidden rounded-3xl bg-[#1a1a1a] p-1.5 [@media(hover:hover)_and_(pointer:fine)]:cursor-none"
+            >
+              <img
+                src="/hero/card-glow.jpg"
+                alt=""
+                className="absolute inset-0 z-[2] h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-0"
               />
-              <img 
-                src="/instagram.webp" 
-                alt="Instagram" 
-                className="absolute -bottom-4 left-6 md:-bottom-6 md:left-8 w-10 h-10 md:w-14 md:h-14 drop-shadow-xl rotate-12 hover:rotate-0 transition-transform duration-300"
-              />
-              <img 
-                src="/facebook.webp" 
-                alt="Facebook" 
-                className="absolute top-1 -right-4 md:top-2 md:-right-6 w-10 h-10 md:w-14 md:h-14 drop-shadow-xl rotate-[20deg] hover:rotate-0 transition-transform duration-300"
-              />
+              <div className="relative z-[3] h-[220px] overflow-hidden rounded-[20px] bg-white">
+                <video
+                  ref={videoRef}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  src="/hero/card-video.mp4"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  aria-hidden
+                />
+              </div>
+              <div className="relative z-[3] flex h-[71px] items-center justify-between px-3.5">
+                <div>
+                  <p className="text-[15px] leading-[21px] text-[#1a1a1a] transition-colors duration-300 group-hover:text-white">
+                    Dijital Strateji
+                  </p>
+                  <p className="mt-[5px] text-[12px] font-light leading-[16.8px] tracking-[0.01em] text-[rgba(26,26,26,0.7)] transition-colors duration-300 group-hover:text-white/50">
+                    {"// Cael Digital"}
+                  </p>
+                </div>
+                <svg
+                  viewBox="0 0 256 256"
+                  width={26}
+                  height={26}
+                  aria-hidden
+                  className="mr-2.5 shrink-0 fill-[#1f1f1f] transition-colors duration-300 group-hover:fill-white"
+                >
+                  <path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z" />
+                </svg>
+              </div>
+            </Link>
+
+            {/* İmleci takip eden "İncele" hapı (yalnızca fareyle) */}
+            <div
+              ref={cursorRef}
+              aria-hidden
+              className={`pointer-events-none absolute left-0 top-0 z-10 rounded-full border border-[rgba(26,26,26,0.06)] bg-white px-[22px] py-2.5 text-[15px] font-light leading-[18px] text-[#1a1a1a] transition-opacity duration-200 ${cursorOn ? "opacity-100" : "opacity-0"}`}
+            >
+              İncele
             </div>
-          </span>
-        </h1>
-        
-        {/* Alt Metin */}
-        <p className="text-lg md:text-[1.15rem] text-gray-600 max-w-2xl mx-auto mb-12 leading-relaxed px-4 font-medium">
-          İşletmen internette sadece var olmasın, fark edilsin. <br className="hidden md:block" /> Biz dijitalde iz bırakacak markalar tasarlarız.
-        </p>
+          </div>
+        </div>
 
-        {/* Butonlar */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto px-4">
-          <Link 
-            href="/hizmetlerimiz" 
-            className="w-full sm:w-auto px-8 py-4 bg-gradient-to-b from-[#333333] to-[#1a1a1a] border border-[#444] text-white font-semibold rounded-full shadow-[0_8px_20px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] hover:-translate-y-1 transition-all duration-300 text-center"
-          >
-            Hizmetlerimizi Keşfedin
-          </Link>
-          <Link 
-            href="/hakkimizda" 
-            className="w-full sm:w-auto px-8 py-4 bg-white text-[#222d36] font-semibold rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.05)] border border-gray-100 hover:bg-gray-50 hover:-translate-y-1 transition-all duration-300 text-center"
-          >
-            Hakkımızda
-          </Link>
+        {/* Alt: güven metni + logo şeridi */}
+        <div className="relative z-[3] mt-[76px] desk:absolute desk:inset-x-10 desk:bottom-10 desk:mt-0">
+          <p className="sp-appear sp-d-14 max-w-[300px] text-[14px] leading-[19.6px] tracking-[0.02em] text-white">
+            Birlikte çalıştığımız markalardan bazıları.
+          </p>
+          <div className="sp-ticker mt-2.5 overflow-hidden rounded-[10px]">
+            <ul className="sp-ticker-track flex w-max">
+              {[0, 1, 2, 3].flatMap((copy) =>
+                LOGOS.map((l, i) => (
+                  <li
+                    key={`${copy}-${i}`}
+                    className="mr-2.5 flex h-[57px] w-[189px] shrink-0 items-center justify-center"
+                    aria-hidden={copy > 0}
+                  >
+                    <img src={l.src} alt={copy === 0 ? l.ad : ""} className={`${l.h} w-auto max-w-[150px] object-contain opacity-90`} />
+                  </li>
+                )),
+              )}
+            </ul>
+          </div>
         </div>
       </div>
-
-
-
     </section>
   );
 }

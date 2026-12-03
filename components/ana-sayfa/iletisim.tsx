@@ -30,15 +30,25 @@ export default function Contact() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [kvkkConsent, setKvkkConsent] = useState(false);
+  const [website, setWebsite] = useState(""); // bot tuzağı (honeypot)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Gizli alan doluysa gönderen bir bottur; sessizce yok say.
+    if (website) return;
 
     setSuccessMessage("");
     setErrorMessage("");
 
     if (!form.full_name.trim() || !form.phone.trim() || !form.message.trim()) {
       setErrorMessage("Lütfen isim, telefon ve mesaj alanlarını doldurun.");
+      return;
+    }
+
+    if (!kvkkConsent) {
+      setErrorMessage("Devam etmek için KVKK Aydınlatma Metni'ni onaylamanız gerekiyor.");
       return;
     }
 
@@ -67,29 +77,14 @@ export default function Contact() {
     });
 
     setForm(initialForm);
+    setKvkkConsent(false);
   };
 
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-gray-50 py-20 md:py-32"
+      className="relative overflow-hidden bg-gradient-to-br from-gray-200 via-gray-100 to-blue-100 py-20 md:py-32"
     >
-      <img
-        src="/assets/images/section/contact-image-bg.jpg"
-        alt="Contact Background"
-        className="absolute inset-0 z-0 h-full w-full object-cover opacity-90"
-        onError={(e) => {
-          const image = e.target as HTMLImageElement;
-          image.style.display = "none";
-          image.parentElement?.classList.add(
-            "bg-gradient-to-br",
-            "from-gray-200",
-            "via-gray-100",
-            "to-blue-100"
-          );
-        }}
-      />
-
       <div className="container relative z-10 mx-auto max-w-[1200px] px-4">
         <div className="flex flex-col items-center gap-16 lg:flex-row lg:gap-20">
           <div className="flex w-full flex-col lg:w-5/12">
@@ -210,6 +205,42 @@ export default function Contact() {
                     required
                   />
                 </div>
+
+                <div className="hidden" aria-hidden="true">
+                  <label>
+                    Web siteniz
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </label>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={kvkkConsent}
+                    onChange={(e) => setKvkkConsent(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[#093efe]"
+                    required
+                  />
+                  <span>
+                    Kişisel verilerimin{" "}
+                    <a
+                      href="/kvkk"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#093efe] underline underline-offset-2"
+                    >
+                      KVKK Aydınlatma Metni
+                    </a>{" "}
+                    kapsamında, talebime dönüş yapılması amacıyla işlenmesini kabul ediyorum.
+                  </span>
+                </label>
 
                 {successMessage && (
                   <div className="rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4 text-sm font-bold text-[#093efe]">
