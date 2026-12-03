@@ -88,7 +88,7 @@ export default async function SonRehberler() {
                     {post.meta_description}
                   </p>
                 )}
-                <p className="mt-2 text-[14px] text-[#8a8a8a]">
+                <p className="mt-2 text-[14px] text-[#6b6b6b]">
                   {post.category} · {formatDate(post.published_at || post.created_at)}
                 </p>
               </Link>

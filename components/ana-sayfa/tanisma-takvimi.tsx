@@ -121,7 +121,7 @@ function Booking() {
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
           <img src="/cael-ikon.webp" alt="" width={96} height={96} loading="lazy" className="h-6 w-6 object-contain" />
         </span>
-        <p className="mt-5 text-[13px] text-[#8a8a8a]">Cael Digital</p>
+        <p className="mt-5 text-[13px] text-[#6b6b6b]">Cael Digital</p>
         <h3 className="mt-1 text-[22px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1a1a1a]">
           30 Dakikalık Toplantı
         </h3>
@@ -170,7 +170,7 @@ function Booking() {
           <div className="p-6">
             <div className="flex items-center justify-between">
               <p className="text-[18px] font-medium capitalize tracking-[-0.02em] text-[#1a1a1a]">
-                {month} <span className="font-normal text-[#a3a3a3]">{year}</span>
+                {month} <span className="font-normal text-[#737373]">{year}</span>
               </p>
               <div className="flex gap-1">
                 <button
@@ -194,9 +194,9 @@ function Booking() {
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-7 gap-1" role="grid" aria-label={`${month} ${year}`}>
+            <div className="mt-6 grid grid-cols-7 gap-1" role="group" aria-label={`${month} ${year}`}>
               {WEEKDAYS.map((w) => (
-                <div key={w} className="pb-2 text-center text-[12px] text-[#a3a3a3]">
+                <div key={w} className="pb-2 text-center text-[12px] text-[#737373]">
                   {w}
                 </div>
               ))}
@@ -234,7 +234,7 @@ function Booking() {
                 <p className="text-[18px] font-medium tracking-[-0.02em] text-[#1a1a1a]">
                   {DAY_LONG[selected.getDay()]}, {selected.getDate()} {selected.toLocaleDateString("tr-TR", { month: "long" })}
                 </p>
-                <p className="mt-0.5 text-[13px] text-[#a3a3a3]">Müsait saatler</p>
+                <p className="mt-0.5 text-[13px] text-[#737373]">Müsait saatler</p>
               </div>
             </div>
             <ul className="mt-5 grid max-h-[400px] grid-cols-2 gap-2 overflow-y-auto pr-1">

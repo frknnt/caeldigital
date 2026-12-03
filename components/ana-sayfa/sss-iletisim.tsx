@@ -118,7 +118,7 @@ export default function SssIletisim({
             className="text-[32px] font-medium leading-[1.05] tracking-[-0.045em] text-[#3a3a3a] md:text-[36px]"
           >
             Sıkça
-            <span className="block text-[#a3a3a3]">sorulan sorular</span>
+            <span className="block text-[#808080]">sorulan sorular</span>
           </h2>
 
           <ul className="mt-10 border-b border-[#1a1a1a]/[0.08] md:mt-14">

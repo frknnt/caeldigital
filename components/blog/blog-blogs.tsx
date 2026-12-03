@@ -141,7 +141,7 @@ export default async function BlogBlogs({ kategori }: { kategori?: string }) {
                   <li key={post.id}>
                     <Link href={`/blog/${post.slug}`} className="group block">
                       <Kapak post={post} className="aspect-[4/3]" />
-                      <p className="mt-5 text-[14px] text-[#8a8a8a]">
+                      <p className="mt-5 text-[14px] text-[#6b6b6b]">
                         {post.category} · {tarih(post)}
                       </p>
                       <h2 className="mt-2 text-[19px] font-medium leading-[1.35] tracking-[-0.03em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">

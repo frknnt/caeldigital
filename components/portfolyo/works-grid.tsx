@@ -116,7 +116,7 @@ function Kart({ m }: { m: Marka }) {
   return (
     <Kapsayici m={m} className="group block rounded-[20px]">
       <Gorsel m={m} className="aspect-[4/3]" />
-      <p className="mt-5 text-[14px] text-[#8a8a8a]">
+      <p className="mt-5 text-[14px] text-[#6b6b6b]">
         {m.hizmetler.join(" · ")}
       </p>
       <h3 className="mt-2 text-[19px] font-medium leading-[1.35] tracking-[-0.03em] text-[#1a1a1a] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">

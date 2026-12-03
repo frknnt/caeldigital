@@ -41,7 +41,7 @@ const SOCIAL = [
   },
 ];
 
-const linkCls = "text-white/80 transition-colors hover:text-white";
+const linkCls = "min-h-6 text-white/80 transition-colors hover:text-white";
 
 export default function Footer() {
   return (
@@ -173,9 +173,9 @@ export default function Footer() {
           <div className="mt-10 flex flex-col gap-4 border-t border-white/[0.12] pt-8 text-[13px] text-white/60 md:flex-row md:items-center md:justify-between">
             <p>© {new Date().getFullYear()} Cael Digital. Tüm hakları saklıdır.</p>
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              <li><Link href="/kvkk" className="hover:text-white">KVKK Aydınlatma Metni</Link></li>
-              <li><Link href="/iletisim" className="hover:text-white">İletişim</Link></li>
-              <li><Link href="/blog" className="hover:text-white">Blog</Link></li>
+              <li><Link href="/kvkk" className="inline-block py-1 hover:text-white">KVKK Aydınlatma Metni</Link></li>
+              <li><Link href="/iletisim" className="inline-block py-1 hover:text-white">İletişim</Link></li>
+              <li><Link href="/blog" className="inline-block py-1 hover:text-white">Blog</Link></li>
             </ul>
           </div>
         </div>

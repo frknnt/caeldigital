@@ -269,7 +269,7 @@ export default function HizmetVitrini() {
                         >
                           {s.name}
                         </span>
-                        <span className="text-[12px] tabular-nums text-white/35">{pad(i + 1)}</span>
+                        <span className="text-[12px] tabular-nums text-white/60">{pad(i + 1)}</span>
                       </span>
                       <span
                         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
@@ -311,7 +311,7 @@ export default function HizmetVitrini() {
                       <ArrowUpRight size={18} strokeWidth={1.75} className="shrink-0 text-white/50 transition-colors group-hover:text-white" aria-hidden />
                     </span>
                     <span className="mt-1 block text-[14px] leading-[1.55] text-white/55">{s.desc}</span>
-                    <span className="mt-3 block text-[12px] tabular-nums text-white/35">{pad(i + 1)}</span>
+                    <span className="mt-3 block text-[12px] tabular-nums text-white/60">{pad(i + 1)}</span>
                   </span>
                 </Link>
               </li>

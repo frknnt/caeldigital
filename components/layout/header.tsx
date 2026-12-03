@@ -302,6 +302,7 @@ export default function Header() {
             className={`cd-panel w-[min(780px,calc(100vw-32px))] ${open === "services" ? "is-active" : ""}`}
             style={{ "--dir": dir } as React.CSSProperties}
             aria-hidden={open !== "services"}
+            inert={open !== "services"}
           >
             <div className="grid grid-cols-3 gap-1 p-2">
               {serviceGroups.map((group) => (
@@ -347,6 +348,7 @@ export default function Header() {
         id="cd-mnav"
         className={`cd-mnav ${mobileOpen ? "is-open" : ""}`}
         aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
       >
         <div className="flex min-h-full flex-col px-5 pb-8 pt-2">
           <ul className="divide-y divide-[#ebebeb]">

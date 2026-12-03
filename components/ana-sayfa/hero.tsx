@@ -77,19 +77,24 @@ export default function Hero() {
       <div className="relative isolate overflow-hidden rounded-[20px] bg-[#f0f0f0] px-5 pb-10 pt-[130px] md:px-10 md:pt-[150px] desk:min-h-[max(700px,calc(100svh-24px))] desk:pb-[160px] desk:pt-[190px]">
         {/* Arka plan görseli + alt karartma ve kademeli bulanıklık */}
         <div className="absolute inset-0 -z-10">
-          <img
-            src="/hero/hero-bg.webp"
-            alt=""
-            width={1600}
-            height={744}
-            fetchPriority="high"
-            className="sp-appear-bg absolute inset-0 h-full w-full object-cover object-center"
-          />
+          {/* Telefonda dikey kırpılmış hafif görsel, geniş ekranda tam görsel */}
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/hero/hero-bg-mobil.webp" width={460} height={953} />
+            <img
+              src="/hero/hero-bg.webp"
+              alt=""
+              width={1600}
+              height={744}
+              fetchPriority="high"
+              className="sp-appear-bg absolute inset-0 h-full w-full object-cover object-center"
+            />
+          </picture>
           <div className="absolute inset-x-0 bottom-0 top-[48.5%] bg-[linear-gradient(rgba(31,31,31,0)_0%,rgba(26,26,26,0.6)_100%)]">
             {BLUR_LAYERS.map((l, i) => (
               <div
                 key={i}
-                className="absolute inset-0"
+                /* Katmanlı bulanıklık telefonda ağır; yalnızca tablet ve üstünde çizilir */
+                className="absolute inset-0 hidden md:block"
                 style={{
                   zIndex: i + 1,
                   backdropFilter: `blur(${l.blur}px)`,
@@ -105,7 +110,7 @@ export default function Hero() {
         <div className="relative flex flex-col gap-10 desk:flex-row desk:items-center desk:justify-between">
           {/* Sol: başlık, açıklama, buton */}
           <div className="relative z-[4]">
-            <h1 className="sp-appear sp-d-05 max-w-[500px] text-[45px] font-medium leading-[1.1] tracking-[-0.04em] text-[rgba(26,26,26,0.4)] md:text-[56px] desk:text-[70px]">
+            <h1 className="sp-appear sp-d-05 max-w-[500px] text-[45px] font-medium leading-[1.1] tracking-[-0.04em] text-[rgba(26,26,26,0.5)] md:text-[56px] desk:text-[70px]">
               Markanı büyüt.
               <span className="text-[#1a1a1a]"> Dijitalde öne çık.</span>
             </h1>

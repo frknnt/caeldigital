@@ -41,14 +41,14 @@ export function ContentCalendar() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[15px] font-medium text-[#1a1a1a]">İçerik planı</p>
-            <p className="text-[12px] text-[#8a8a8a]">Aralık · örnek hesap</p>
+            <p className="text-[12px] text-[#6b6b6b]">Aralık · örnek hesap</p>
           </div>
           <span className="rounded-full bg-[#e9f7ef] px-2.5 py-1 text-[11px] text-[#1e8a4c]">Onaylandı</span>
         </div>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {PLAN.map((p) => (
             <li key={p.d} className="rounded-xl border border-[#ececec] p-3">
-              <p className="text-[11px] text-[#8a8a8a]">{p.d}</p>
+              <p className="text-[11px] text-[#6b6b6b]">{p.d}</p>
               <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] ${p.c}`}>{p.t}</span>
               <p className="mt-2 text-[12px] text-[#5c5c5c]">{p.h}</p>
             </li>
@@ -62,7 +62,7 @@ export function ContentCalendar() {
               <div className="h-1 w-2/3 rounded-full bg-[#1a1a1a]" />
             </div>
           </div>
-          <span className="text-[11px] text-[#8a8a8a]">Kurguda</span>
+          <span className="text-[11px] text-[#6b6b6b]">Kurguda</span>
         </div>
       </div>
     </div>
@@ -197,7 +197,7 @@ export function TargetingCard() {
         <div className="flex items-center gap-2">
           <Target size={16} strokeWidth={1.75} className="text-[#093efe]" aria-hidden />
           <p className="text-[15px] font-medium text-[#1a1a1a]">Hedef kitle</p>
-          <span className="ml-auto text-[11px] text-[#8a8a8a]">örnek kampanya</span>
+          <span className="ml-auto text-[11px] text-[#6b6b6b]">örnek kampanya</span>
         </div>
         <dl className="mt-4 space-y-3 text-[13px]">
           <div className="flex items-center justify-between rounded-xl bg-[#fafafa] px-3 py-2.5">
@@ -209,7 +209,7 @@ export function TargetingCard() {
             <dd className="text-[#1a1a1a]">25 – 44</dd>
           </div>
         </dl>
-        <p className="mt-4 text-[12px] text-[#8a8a8a]">İlgi alanları</p>
+        <p className="mt-4 text-[12px] text-[#6b6b6b]">İlgi alanları</p>
         <ul className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
           {["Kafe ve restoran", "Ev dekorasyonu", "Yerel işletmeler", "Online alışveriş"].map((t) => (
             <li key={t} className="rounded-full bg-[#e8edff] px-2.5 py-1 text-[#093efe]">{t}</li>
@@ -283,7 +283,7 @@ export function MetaShowcase() {
           <span className="h-7 w-7 rounded-full bg-[linear-gradient(135deg,#093efe,#1a1a1a)]" />
           <div className="leading-tight">
             <p className="text-[11px] font-semibold">ornek.marka</p>
-            <p className="text-[10px] text-[#8a8a8a]">Sponsorlu</p>
+            <p className="text-[10px] text-[#6b6b6b]">Sponsorlu</p>
           </div>
         </div>
         <div className="flex aspect-square flex-col justify-end bg-[linear-gradient(160deg,#e9e4dc,#cfc6b8_55%,#9e927f)] p-4">
@@ -380,7 +380,7 @@ export function BrandBoards() {
           <div className="flex items-center justify-between gap-4 p-5">
             <div>
               <p className="text-[17px] font-medium tracking-[-0.02em]">{b.name}</p>
-              <p className="text-[13px] text-[#8a8a8a]">{b.sector}</p>
+              <p className="text-[13px] text-[#6b6b6b]">{b.sector}</p>
             </div>
             <span className="text-[36px] font-semibold leading-none tracking-[-0.05em]" style={{ color: b.colors[0].h }}>Aa</span>
           </div>
