@@ -257,7 +257,7 @@ export default function Header() {
               Bize ulaşın
             </Link>
             <Link
-              href="/iletisim"
+              href="/teklif"
               className="cd-btn cd-btn-primary ml-1 hidden sm:inline-flex"
               onMouseEnter={() => setOpen(null)}
             >
@@ -431,7 +431,7 @@ export default function Header() {
 
           <div className="mt-auto grid gap-2 pt-8">
             <Link
-              href="/iletisim"
+              href="/teklif"
               onClick={closeAll}
               className="cd-btn cd-btn-primary cd-btn-lg w-full"
             >

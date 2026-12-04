@@ -28,7 +28,7 @@ const COLUMNS = [
     links: [
       { label: "Tanışma görüşmesi", href: "/#tanisma" },
       { label: "Sıkça sorulan sorular", href: "/#iletisim" },
-      { label: "Teklif alın", href: "/iletisim" },
+      { label: "Teklif alın", href: "/teklif" },
       { label: "KVKK Aydınlatma Metni", href: "/kvkk" },
     ],
   },
@@ -162,7 +162,7 @@ export default async function Footer() {
               Markanız dijitalde hak ettiği özeni görsün.
             </p>
             <Link
-              href="/iletisim"
+              href="/teklif"
               className="group inline-flex w-max items-center gap-3 rounded-full bg-white px-5 py-3 text-[15px] text-[#0c0c0d] transition-colors hover:bg-white/85"
             >
               Teklif alın
