@@ -1,41 +1,76 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Ear,
+  Eye,
+  Handshake,
+  Layers,
+  LifeBuoy,
+  Megaphone,
+  MessagesSquare,
+  Monitor,
+  PenTool,
+  TrendingUp,
+} from "lucide-react";
 import { SERVICES } from "@/components/hizmet-sayfasi/sablon";
+import Manifesto from "@/components/ana-sayfa/manifesto";
 
-/* Hakkımızda sayfasının içeriği. Metinler bu dosyada; düzen site geneliyle aynı (1100px, beyaz zemin, tek koyu bölüm).
-   Renk rolleri: ana #1a1a1a, ikincil #5c5c5c, sönük #737373. Çizgiler #ececec.
-   Köşeler: görsel ve kart 16px (rounded-2xl), büyük panel 32px. */
+/* Hakkımızda sayfası. Düzen: geniş giriş kutusu, ince çizgilerle ayrılan sakin bölümler,
+   etiket solda / içerik sağda iki sütun ve gradyan kapanış.
+   Görseller yalnız gerçek müşteri işlerinden; stok fotoğraf yok.
+   Renkler: metin #0a0a0a, ikincil #5f5f5f, çizgi #ececec, yumuşak zemin #f5f5f5. */
 
 const WRAP = "mx-auto max-w-[1100px]";
-const SECTION = "px-5 py-16 md:px-10 md:py-24";
-const EYEBROW = "text-[14px] text-[#737373]";
-const H2 = "mt-3 text-[30px] font-medium leading-[1.1] tracking-[-0.035em] text-[#1a1a1a] md:text-[38px]";
+const RULE = "mx-auto max-w-[1200px] border-t border-[#ececec]";
+const SEC = "px-5 py-20 md:px-10 md:py-28";
+const ETIKET = "text-[15px] text-[#5f5f5f]";
+const H2 = "text-[28px] font-medium leading-[1.15] tracking-[-0.03em] text-[#0a0a0a] md:text-[32px]";
 const ICON = { size: 16, strokeWidth: 1.75 } as const;
+const MARKA_GRADYANI = "radial-gradient(120% 140% at 10% 0%, #3d63ff 0%, #1638c9 22%, #0b1f73 48%, #060c2a 78%, #05070f 100%)";
 
-const MOZAIK = [
-  { src: "/webhizmetleri.webp", alt: "Web sitesi tasarımı çalışması", label: "Web" },
-  { src: "/sosyalmedyayonetimi.webp", alt: "Sosyal medya yönetimi çalışması", label: "Sosyal medya" },
-  { src: "/metareklamyonetimi2.webp", alt: "Meta reklam yönetimi çalışması", label: "Reklam" },
-  { src: "/grafiktasarim.webp", alt: "Grafik tasarım çalışması", label: "Tasarım" },
-];
+/* Ne yapıyoruz: blog kapaklarındaki dört gradyan (lib: app/blog-kapak/[slug]/route.tsx TEMALAR).
+   Oranlar kapak SVG'sindeki elips yarıçapları ve merkezleriyle aynı; koyu: metin beyaz mı */
+const HIZMET_KARTI: Record<string, { ikon: typeof Monitor; zemin: string; koyu: boolean; baslik: [string, string]; metin: string }> = {
+  "web-sitesi-tasarimi": {
+    baslik: ["Web Sitesi", "Tasarımı"],
+    metin: "Mobil uyumlu, hızlı ve SEO altyapısı hazır kurumsal siteler. Çok dilli yapı, içerik yönetimi ve yayın sonrası bakımla birlikte, tasarımdan yayına kadar her adımı tek ekip yürütür.",
+    ikon: Monitor,
+    koyu: true,
+    zemin: "radial-gradient(120% 140% at 10% 0%, #3d63ff 0%, #1638c9 22%, #0b1f73 48%, #060c2a 78%, #05070f 100%)",
+  },
+  "sosyal-medya-yonetimi": {
+    baslik: ["Sosyal Medya", "Yönetimi"],
+    metin: "Aylık içerik planı, post ve story tasarımları, Reels kurgusu ve düzenli paylaşım takvimi. Her ayın sonunda neyin işe yaradığını gösteren anlaşılır bir raporla profilinizi birlikte büyütürüz.",
+    ikon: MessagesSquare,
+    koyu: true,
+    zemin:
+      "radial-gradient(50% 40% at 55% 78%, rgba(66,84,145,0.85), rgba(66,84,145,0) 100%), radial-gradient(80% 100% at 30% 12%, #7d8b9b 0%, #56637a 28%, #333d5a 62%, #222a44 100%) #222a44",
+  },
+  "meta-reklam-yonetimi": {
+    baslik: ["Meta Reklam", "Yönetimi"],
+    metin: "Instagram ve Facebook reklamlarında doğru hedef kitle, test edilen kreatifler ve takip edilen bütçe. Kampanyaları ölçerek iyileştirir, sonuçları düzenli raporlarla şeffaf biçimde paylaşırız.",
+    ikon: Megaphone,
+    koyu: false,
+    zemin:
+      "radial-gradient(45% 40% at 50% 62%, rgba(208,203,228,0.85), rgba(208,203,228,0) 100%), radial-gradient(50% 50% at 95% 95%, rgba(166,186,210,0.9), rgba(166,186,210,0) 100%), radial-gradient(90% 110% at 25% 12%, #e9eef4 0%, #dae1ea 40%, #c9d2de 100%) #c9d2de",
+  },
+  "grafik-tasarim": {
+    baslik: ["Grafik", "Tasarım"],
+    metin: "Logodan kurumsal kimliğe, kartvizitten katalog ve ambalaja kadar basılı ve dijital tasarımlar. Markanızın her temas noktasında aynı renk, aynı ton ve aynı dille görünmesini sağlarız.",
+    ikon: PenTool,
+    koyu: true,
+    zemin: "radial-gradient(110% 130% at 100% 100%, #093efe 0%, #0a2bb0 20%, #0a1650 48%, #070a1f 75%, #05070f 100%)",
+  },
+};
 
-const ILKELER = [
-  {
-    t: "Önce dinliyoruz",
-    d: "İşe tasarımla değil, sorularla başlıyoruz. Markanın kime, ne söylemek istediğini ve neyi değiştirmek istediğini anlamadan tek bir ekran çizmiyoruz.",
-  },
-  {
-    t: "Tek dil, her yerde",
-    d: "Web sitesi, sosyal medya, reklam ve basılı işler aynı markanın parçası. Hepsini aynı ekip yürüttüğü için renk, ton ve mesaj her temas noktasında tutarlı kalıyor.",
-  },
-  {
-    t: "Ölçebildiğimizi söylüyoruz",
-    d: "Tahmin yerine veriye bakıyoruz. Reklam sonuçlarını, site davranışlarını ve içerik performansını düzenli raporlarla paylaşıyor, kararları birlikte veriyoruz.",
-  },
-  {
-    t: "Teslimden sonra da buradayız",
-    d: "Yayına almak işin sonu değil. Güncelleme, düzeltme ve yeni ihtiyaçlar için ulaşabileceğiniz bir ekip olarak yanınızda kalıyoruz.",
-  },
+const DEGERLER = [
+  { ikon: Ear, t: "Önce dinliyoruz", d: "Markanın kime, ne söylemek istediğini anlamadan tek bir ekran çizmiyoruz." },
+  { ikon: Layers, t: "Tek dil, her kanalda", d: "Site, sosyal medya, reklam ve basılı işler aynı renk, ton ve mesajla ilerliyor." },
+  { ikon: TrendingUp, t: "Ölçerek karar veriyoruz", d: "Reklam, site ve içerik sonuçlarını düzenli raporlarla paylaşıyoruz." },
+  { ikon: Eye, t: "Açık süreç", d: "Kapsamı, takvimi ve her adımı baştan konuşuyor, onayınızla ilerliyoruz." },
+  { ikon: Handshake, t: "Gerçekçi söz", d: "Yapamayacağımız işi üstlenmiyor, ölçemeyeceğimiz sonucu vaat etmiyoruz." },
+  { ikon: LifeBuoy, t: "Teslimden sonra da", d: "Güncelleme, düzeltme ve yeni ihtiyaçlar için ulaşabileceğiniz bir ekip olarak kalıyoruz." },
 ];
 
 const KARSILASTIRMA = [
@@ -45,57 +80,197 @@ const KARSILASTIRMA = [
   { k: "Süreç", a: "Brief, bekleme, sürpriz teslim", b: "Her adımda onayınızla ilerleyen plan" },
 ];
 
-const VIZYON_MISYON = [
-  {
-    t: "Vizyonumuz",
-    d: "İşletmelerin web sitesinden reklamlarına kadar dijital işlerini güvenle ve uzun yıllar emanet edebildiği bir ekip olmak.",
-  },
-  {
-    t: "Misyonumuz",
-    d: "Web tasarım, sosyal medya, reklam ve grafik tasarım çözümleriyle markaların hedef kitlesine doğru dille, ölçülebilir şekilde ulaşmasını sağlamak.",
-  },
+/* Müşteri logolarının renkli sürümleri (public/musteriler/renkli). Akdoğan ve AS-DEM beyaz zeminli
+   olduğu için şerit beyaz zemin üzerinde durur. */
+const LOGOLAR = [
+  { src: "/musteriler/renkli/harmony.png", ad: "Harmony Balaton Villa", h: "h-[26px]" },
+  { src: "/musteriler/renkli/akdogan.png", ad: "Akdoğan Sürücü Kursu", h: "h-[44px]" },
+  { src: "/musteriler/renkli/mito-gusto.png", ad: "Mito Gusto", h: "h-[34px]" },
+  { src: "/musteriler/renkli/asdem.png", ad: "AS-DEM", h: "h-[38px]" },
+  { src: "/musteriler/renkli/red-design-building.png", ad: "Red Design Building", h: "h-[28px]" },
+  { src: "/musteriler/renkli/fistik-besitarim.png", ad: "Fıstık Besi&Tarım", h: "h-[38px]" },
 ];
 
+/* Referans görselleri: üstte iki büyük (Harmony, Akdoğan), altta iki geniş (Mito Gusto, Red Design Building).
+   alan: kartın oranı; büyükler mobilde de tam genişlik */
 const ISLER = [
-  { src: "/web-tasarim/ascw-masaustu.webp", name: "ASCW", tur: "Kurumsal web sitesi" },
-  { src: "/web-tasarim/rdb-masaustu.webp", name: "RDB", tur: "Kurumsal web sitesi" },
-  { src: "/web-tasarim/harmony-masaustu.webp", name: "Harmony Balaton Villa", tur: "Çok dilli tanıtım sitesi" },
+  { src: "/web-tasarim/harmony-vitrin.webp", marka: "Harmony Balaton Villa", is: "Çok dilli web sitesi", alan: "col-span-2 aspect-[5/4] md:col-span-1" },
+  { src: "/web-tasarim/ascw-vitrin.webp", marka: "Akdoğan Sürücü Kursu", is: "Web sitesi", alan: "col-span-2 aspect-[5/4] md:col-span-1" },
+  { src: "/web-tasarim/mito-vitrin-tam.webp", marka: "Mito Gusto", is: "Web sitesi", alan: "aspect-square md:aspect-[16/10]" },
+  { src: "/web-tasarim/rdb-ui-kart.webp", marka: "Red Design Building", is: "Kurumsal web sitesi", alan: "aspect-square md:aspect-[16/10]" },
 ];
 
 export default function HakkimizdaSayfasi() {
   return (
     <>
-      {/* 1) Giriş */}
-      <section className="px-5 pb-16 pt-28 md:px-10 md:pb-24 md:pt-36">
+      {/* 0) Giriş: ana sayfadaki gibi kaydırdıkça dolan yazı; sayfanın başlığı */}
+      <Manifesto
+        sayfaBasi
+        baslik
+        metin="Cael Digital, markaların dijitaldeki her işini tek ekipten yürütür. Web sitesinden reklama, tasarımdan sosyal medyaya kadar her işte aynı özen, aynı dil."
+      />
+
+      <div className={RULE} />
+
+      {/* 1) Farkımız: satır satır karşılaştırma */}
+      <section className={SEC}>
         <div className={WRAP}>
-          <p className={EYEBROW}>Hakkımızda</p>
-          <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end lg:gap-16">
-            <h1 className="text-[40px] font-medium leading-[1.04] tracking-[-0.045em] text-[#1a1a1a] md:text-[60px]">
-              Markanızın dijitaldeki her işi,{" "}
-              <span className="text-[#737373]">tek ekipten.</span>
-            </h1>
-            <div>
-              <p className="text-[17px] leading-[1.6] text-[#5c5c5c]">
-                Cael Digital, İzmir merkezli bir dijital ajans. Web sitesi, sosyal medya, Meta reklamları ve grafik tasarımı
-                ayrı ayrı değil, aynı markanın parçaları olarak birlikte yürütüyoruz.
-              </p>
-              <Link
-                href="/#tanisma"
-                className="group mt-6 inline-flex items-center gap-2 rounded-full bg-[#1a1a1a] px-5 py-3 text-[15px] text-white transition-colors hover:bg-black"
-              >
-                Tanışalım
-                <ArrowRight {...ICON} className="transition-transform group-hover:translate-x-0.5" />
-              </Link>
+          <p className={ETIKET}>Farkımız</p>
+          <h2 className={`${H2} mt-2`}>Parça parça değil, bütün olarak</h2>
+          <p className="mt-3 text-[17px] text-[#5f5f5f]">Dijital işlerinizi tek ekibe verdiğinizde neyin değiştiğini yan yana görün.</p>
+          <div className="mt-10">
+            <div className="hidden grid-cols-[0.6fr_1fr_1fr] gap-6 pb-3 text-[14px] text-[#5f5f5f] md:grid">
+              <span>Konu</span>
+              <span>Dağınık yapı</span>
+              <span className="text-[#0a0a0a]">Cael Digital ile</span>
             </div>
+            <ul className="border-b border-[#ececec]">
+              {KARSILASTIRMA.map((r) => (
+                <li key={r.k} className="grid gap-1.5 border-t border-[#ececec] py-5 md:grid-cols-[0.6fr_1fr_1fr] md:gap-6">
+                  <span className="text-[16px] font-medium text-[#0a0a0a]">{r.k}</span>
+                  <span className="text-[15px] text-[#8a8a8a] line-through decoration-[#1638c9] decoration-[1.5px] md:no-underline">{r.a}</span>
+                  <span className="text-[15px] text-[#0a0a0a]">{r.b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div className={RULE} />
+
+      {/* 2) Ne yapıyoruz: blog kapaklarındaki dört gradyanla kartlar */}
+      <section className={SEC}>
+        <div className={WRAP}>
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <h2 className={H2}>Ne yapıyoruz</h2>
+            <p className="text-[17px] text-[#5f5f5f]">Dört alanda, tek bir ekip olarak çalışıyoruz.</p>
+          </div>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVICES.map((s, i) => {
+              const k = HIZMET_KARTI[s.slug];
+              const Ikon = k?.ikon ?? Monitor;
+              const koyu = k?.koyu ?? true;
+              return (
+                <li key={s.slug}>
+                  <Link
+                    href={`/hizmetlerimiz/${s.slug}`}
+                    className={`group flex h-full min-h-[380px] flex-col rounded-[20px] p-6 transition-transform duration-300 hover:-translate-y-1 ${koyu ? "text-white" : "text-[#0c0c0d]"}`}
+                    style={{ background: k?.zemin ?? MARKA_GRADYANI }}
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur ${koyu ? "border-white/20 bg-white/10" : "border-black/10 bg-white/60"}`}>
+                        <Ikon {...ICON} aria-hidden />
+                      </span>
+                      <span className={`text-[13px] tabular-nums ${koyu ? "text-white/70" : "text-black/55"}`}>{String(i + 1).padStart(2, "0")}</span>
+                    </div>
+                    <div className="mt-10">
+                      <div className="flex items-end justify-between gap-3">
+                        <h3 className="text-[24px] font-medium leading-[1.12] tracking-[-0.03em]">
+                          {k ? (
+                            <>
+                              {k.baslik[0]}
+                              <br />
+                              {k.baslik[1]}
+                            </>
+                          ) : (
+                            s.name
+                          )}
+                        </h3>
+                        <ArrowUpRight
+                          {...ICON}
+                          aria-hidden
+                          className={`shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${koyu ? "text-white/70" : "text-black/55"}`}
+                        />
+                      </div>
+                      <p className={`mt-3 text-[14.5px] leading-[1.6] ${koyu ? "text-white/75" : "text-black/65"}`}>{k?.metin ?? s.desc}</p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <div className={RULE} />
+
+      {/* 5) Değerlerimiz: üç sütunlu ızgara */}
+      <section className={SEC}>
+        <div className={WRAP}>
+          <h2 className={H2}>Değerlerimiz</h2>
+          <p className="mt-3 text-[17px] text-[#5f5f5f]">Nasıl çalıştığımızı ve hangi işleri üstlendiğimizi bu ilkeler belirliyor.</p>
+          <ul className="mt-12 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {DEGERLER.map((d) => (
+              <li key={d.t} className="border-t border-[#ececec] pb-10 pt-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0a0a0a] shadow-[0_0_0_.5px_#00000021,0_2px_6px_#0000000f]">
+                  <d.ikon size={15} strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3 className="mt-5 text-[18px] font-medium tracking-[-0.02em] text-[#0a0a0a]">{d.t}</h3>
+                <p className="mt-2 text-[16px] leading-[1.6] text-[#5f5f5f]">{d.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className={RULE} />
+
+      {/* 8) Birlikte çalıştığımız markalar ve işlerinden örnekler */}
+      <section className={SEC}>
+        <div className={WRAP}>
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className={ETIKET}>Referanslar</p>
+              <h2 className={`${H2} mt-2`}>Birlikte çalıştığımız markalar</h2>
+            </div>
+            <Link
+              href="/portfolyo"
+              className="group inline-flex w-max items-center gap-2 rounded-full border border-[#e5e5e5] bg-white px-4 py-2.5 text-[14px] text-[#0a0a0a] transition-colors hover:border-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-white"
+            >
+              Tüm projeler
+              <ArrowRight {...ICON} className="transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
 
-          {/* Dört hizmetten görseller */}
-          <ul className="mt-12 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-4 md:gap-4">
-            {MOZAIK.map((m) => (
-              <li key={m.src} className="relative overflow-hidden rounded-2xl bg-[#f4f4f5]">
-                <img src={m.src} alt={m.alt} className="aspect-[4/5] w-full object-cover" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-[13px] text-[#1a1a1a]">
-                  {m.label}
+          {/* Logolar: ana sayfa hero'sundaki gibi sola kayan tek şerit (sp-ticker, globals.css) */}
+          <div className="mt-10 rounded-[20px] border border-[#ececec] bg-white py-6">
+          <div className="sp-ticker overflow-hidden">
+            <ul className="sp-ticker-track flex w-max items-center">
+              {[0, 1, 2, 3].flatMap((kopya) =>
+                LOGOLAR.map((l) => (
+                  <li
+                    key={`${kopya}-${l.src}`}
+                    aria-hidden={kopya > 0}
+                    className="flex h-[52px] w-[170px] shrink-0 items-center justify-center md:w-[200px]"
+                  >
+                    <img
+                      src={l.src}
+                      alt={kopya === 0 ? l.ad : ""}
+                      decoding="async"
+                      className={`${l.h} w-auto max-w-[140px] object-contain`}
+                    />
+                  </li>
+                )),
+              )}
+            </ul>
+          </div>
+          </div>
+
+          <ul className="mt-3 grid grid-cols-2 gap-3">
+            {ISLER.map((k) => (
+              <li
+                key={k.src}
+                className={`group relative overflow-hidden rounded-[20px] bg-[#f5f5f5] ${k.alan}`}
+              >
+                <img
+                  src={k.src}
+                  alt={`${k.marka}: ${k.is}`}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <span className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-col rounded-xl bg-white/90 px-3 py-2 backdrop-blur">
+                  <span className="truncate text-[13px] font-medium text-[#0a0a0a]">{k.marka}</span>
+                  <span className="truncate text-[12px] text-[#5f5f5f]">{k.is}</span>
                 </span>
               </li>
             ))}
@@ -103,171 +278,25 @@ export default function HakkimizdaSayfasi() {
         </div>
       </section>
 
-      {/* 2) Hikâye */}
-      <section className="px-5 pb-16 md:px-10 md:pb-24">
-        <div className={`${WRAP} grid gap-8 border-t border-[#ececec] pt-16 md:pt-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16`}>
-          <div>
-            <p className={EYEBROW}>Neden varız</p>
-            <h2 className={H2}>Dağınık dijital işlere tek bir çatı</h2>
-          </div>
-          <div className="space-y-5 text-[17px] leading-[1.7] text-[#5c5c5c]">
-            <p>
-              Birçok işletme web sitesini bir yerde, sosyal medyasını başka bir yerde, reklamlarını ise bambaşka bir kişiyle
-              yürütüyor. Sonuç; her kanalda farklı görünen, kimin neyden sorumlu olduğu belirsiz bir dijital varlık.
-            </p>
-            <p>
-              Cael Digital bu dağınıklığı toplamak için kuruldu. Markanızı bir kez dinliyor, ona uygun bir dil belirliyor ve
-              bu dili sitenizden reklamlarınıza kadar her yerde aynı özenle uyguluyoruz.
-            </p>
-            <p className="text-[#1a1a1a]">
-              Siz işinize odaklanırken dijitaldeki her şeyin tek elden, aynı dille yürümesini sağlıyoruz.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3) İlkeler */}
-      <section className="px-5 pb-16 md:px-10 md:pb-24">
-        <div className={WRAP}>
-          <p className={EYEBROW}>Nasıl düşünüyoruz</p>
-          <h2 className={H2}>Çalışırken bağlı kaldığımız dört ilke</h2>
-          <ol className="mt-10 border-b border-[#ececec]">
-            {ILKELER.map((il, i) => (
-              <li
-                key={il.t}
-                className="grid gap-3 border-t border-[#ececec] py-8 md:grid-cols-[80px_minmax(0,0.9fr)_minmax(0,1.3fr)] md:gap-8 md:py-9"
-              >
-                <span className="text-[15px] tabular-nums text-[#737373]">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="text-[22px] font-medium leading-[1.2] tracking-[-0.025em] text-[#1a1a1a] md:text-[24px]">
-                  {il.t}
-                </h3>
-                <p className="text-[16px] leading-[1.65] text-[#5c5c5c]">{il.d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* 4) Koyu bölüm: farkımız */}
-      <section aria-labelledby="fark" className="bg-white px-3 py-6 lg:py-10">
-        <div className="overflow-hidden rounded-[32px] bg-[#0c0c0d] px-5 py-16 text-white sm:px-8 lg:py-24">
-          <div className={WRAP}>
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
-              <div>
-                <p className="text-[14px] text-[#8ea8ff]">Farkımız</p>
-                <h2 id="fark" className="mt-3 max-w-[560px] text-[32px] font-medium leading-[1.08] tracking-[-0.03em] lg:text-[44px]">
-                  Parça parça değil, bütün olarak
-                </h2>
-              </div>
-              <p className="max-w-md text-[17px] leading-relaxed text-white/70">
-                Dijital işlerinizi tek ekibe verdiğinizde neyin değiştiğini en iyi yan yana koyunca görüyorsunuz.
-              </p>
-            </div>
-
-            <div className="mt-12 overflow-hidden rounded-2xl border border-white/10">
-              <div className="hidden grid-cols-[0.6fr_1fr_1fr] bg-white/[0.04] text-[14px] text-white/50 md:grid">
-                <span className="px-6 py-4">Konu</span>
-                <span className="px-6 py-4">Dağınık yapı</span>
-                <span className="px-6 py-4 text-white">Cael Digital ile</span>
-              </div>
-              {KARSILASTIRMA.map((r) => (
-                <div
-                  key={r.k}
-                  className="grid gap-2 border-t border-white/10 px-6 py-5 first:border-t-0 md:grid-cols-[0.6fr_1fr_1fr] md:gap-0 md:px-0 md:py-0 md:first:border-t"
-                >
-                  <span className="text-[15px] font-medium md:px-6 md:py-5">{r.k}</span>
-                  <span className="text-[15px] text-white/50 md:px-6 md:py-5">{r.a}</span>
-                  <span className="text-[15px] text-white md:bg-white/[0.04] md:px-6 md:py-5">{r.b}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5) Vizyon ve misyon */}
-      <section className={SECTION}>
-        <div className={`${WRAP} grid gap-10 md:grid-cols-2 md:gap-16`}>
-          {VIZYON_MISYON.map((v) => (
-            <div key={v.t} className="border-t border-[#ececec] pt-8">
-              <h2 className="text-[24px] font-medium tracking-[-0.03em] text-[#1a1a1a] md:text-[28px]">{v.t}</h2>
-              <p className="mt-4 text-[16px] leading-[1.7] text-[#5c5c5c]">{v.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 6) Hizmetler */}
-      <section className="px-5 pb-16 md:px-10 md:pb-24">
-        <div className={WRAP}>
-          <p className={EYEBROW}>Ne yapıyoruz</p>
-          <h2 className={H2}>Dört hizmet, tek ekip</h2>
-          <ul className="mt-10 border-b border-[#ececec]">
-            {SERVICES.map((s) => (
-              <li key={s.slug} className="border-t border-[#ececec]">
-                <Link
-                  href={`/hizmetlerimiz/${s.slug}`}
-                  className="group grid items-center gap-2 py-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_40px] md:gap-8"
-                >
-                  <h3 className="text-[22px] font-medium tracking-[-0.025em] text-[#1a1a1a] md:text-[24px]">{s.name}</h3>
-                  <p className="text-[15px] leading-[1.6] text-[#5c5c5c]">{s.desc}</p>
-                  <span className="hidden h-10 w-10 items-center justify-center rounded-full border border-[#e5e5e5] text-[#1a1a1a] transition-colors group-hover:border-[#1a1a1a] group-hover:bg-[#1a1a1a] group-hover:text-white md:flex">
-                    <ArrowUpRight {...ICON} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* 7) Son işler */}
-      <section className="px-5 pb-16 md:px-10 md:pb-24">
-        <div className={WRAP}>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className={EYEBROW}>Son işlerimizden</p>
-              <h2 className={H2}>Birlikte yayına aldıklarımız</h2>
-            </div>
-            <Link
-              href="/portfolyo"
-              className="group inline-flex w-max items-center gap-2 rounded-full border border-[#e5e5e5] px-4 py-2.5 text-[14px] text-[#1a1a1a] transition-colors hover:border-[#1a1a1a] hover:bg-[#1a1a1a] hover:text-white"
-            >
-              Tüm projeler
-              <ArrowRight {...ICON} className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
-            {ISLER.map((p) => (
-              <li key={p.name}>
-                <div className="overflow-hidden rounded-2xl border border-[#ececec] bg-[#f7f7f7]">
-                  <img src={p.src} alt={`${p.name} web sitesi`} className="aspect-[16/10] w-full object-cover object-top" />
-                </div>
-                <h3 className="mt-4 text-[17px] font-medium tracking-[-0.02em] text-[#1a1a1a]">{p.name}</h3>
-                <p className="mt-1 text-[14px] text-[#737373]">{p.tur}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* 8) Kapanış: açık zemin, koyu footer'la üst üste binmesin */}
+      {/* 9) Kapanış: ortalanmış gradyan kutu */}
       <section className="px-5 pb-24 md:px-10 md:pb-32">
-        <div className={`${WRAP} rounded-[32px] bg-[#f7f7f7] px-8 py-14 text-center md:py-20`}>
-          <h2 className="mx-auto max-w-[620px] text-[30px] font-medium leading-[1.1] tracking-[-0.035em] text-[#1a1a1a] md:text-[42px]">
+        <div
+          className={`${WRAP} overflow-hidden rounded-[28px] px-7 py-16 text-center text-white md:py-24`}
+          style={{ background: MARKA_GRADYANI }}
+        >
+          <h2 className="mx-auto max-w-[620px] text-[30px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[42px]">
             Markanızı birlikte konuşalım
           </h2>
-          <p className="mx-auto mt-4 max-w-[480px] text-[16px] leading-[1.6] text-[#5c5c5c]">
+          <p className="mx-auto mt-4 max-w-[460px] text-[16px] leading-[1.6] text-white/75">
             30 dakikalık bir tanışma görüşmesinde ihtiyaçlarınızı dinleyelim, size uygun yolu birlikte belirleyelim.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/#tanisma" className="inline-flex h-11 items-center rounded-full bg-[#1a1a1a] px-6 text-[15px] text-white transition-colors hover:bg-black">
-              Görüşme planlayın
-            </Link>
-            <Link href="/iletisim" className="inline-flex h-11 items-center rounded-full border border-[#dcdcdc] px-6 text-[15px] text-[#1a1a1a] transition-colors hover:border-[#1a1a1a]">
-              Teklif alın
-            </Link>
-          </div>
+          <Link
+            href="/#tanisma"
+            className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-medium text-[#0c0c0d] transition-colors hover:bg-white/85"
+          >
+            Görüşme planlayın
+            <ArrowRight {...ICON} aria-hidden />
+          </Link>
         </div>
       </section>
     </>

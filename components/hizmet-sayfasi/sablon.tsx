@@ -170,9 +170,6 @@ export default function HizmetSablonu({ data }: { data: ServiceData }) {
               Görüşme planlayın
               <ArrowRight size={16} strokeWidth={1.75} aria-hidden />
             </Link>
-            <Link href="/iletisim" className="inline-flex h-11 items-center rounded-full bg-white/10 px-6 text-[15px] text-white ring-1 ring-white/20 transition-colors hover:bg-white/15">
-              Teklif alın
-            </Link>
           </div>
         </div>
       </section>

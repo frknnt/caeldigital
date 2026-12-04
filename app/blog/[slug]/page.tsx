@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { kapakAdresi } from "@/lib/blog-kapak";
 import {
-  ArrowLeft,
-  ArrowUpRight,
+  ChevronRight,
+  ArrowRight,
+  Clock3,
 } from "lucide-react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -33,6 +34,8 @@ type ContentBlock =
   | { type: "h3"; text: string }
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] };
+
+type Soru = { soru: string; cevap: string[] };
 
 export const revalidate = 300;
 
@@ -119,62 +122,92 @@ function getReadingTime(content: string) {
   return Math.max(1, Math.ceil(words / 180));
 }
 
-function parseContent(content: string): ContentBlock[] {
-  const lines = content.split("\n");
+/* Yazı metnini bloklara ayırır. Admin panelinden gelen metinlerde ara başlıklar
+   çoğu zaman işaretsiz, tek başına duran kısa satırlardır; bunlar başlık sayılır.
+   "Sık Sorulan Sorular" başlığından sonrası metinden ayrılıp soru-cevap olarak döner. */
+const normalize = (s: string) =>
+  s.toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+const baslikMi = (line: string) =>
+  line.length <= 90 && !/[.,;:!…]$/.test(line) && !line.startsWith("- ");
+
+function parseContent(content: string, title: string) {
   const blocks: ContentBlock[] = [];
+  const sorular: Soru[] = [];
   let paragraph: string[] = [];
   let listItems: string[] = [];
+  let sssBolumu = false;
+
+  const metneEkle = (text: string) => {
+    if (sssBolumu && sorular.length) sorular[sorular.length - 1].cevap.push(text);
+    else if (!sssBolumu) blocks.push({ type: "p", text });
+  };
 
   const flushParagraph = () => {
     if (paragraph.length) {
-      blocks.push({ type: "p", text: paragraph.join(" ").trim() });
+      metneEkle(paragraph.join(" ").trim());
       paragraph = [];
     }
   };
 
   const flushList = () => {
     if (listItems.length) {
-      blocks.push({ type: "ul", items: listItems });
+      if (sssBolumu) listItems.forEach((item) => metneEkle(item));
+      else blocks.push({ type: "ul", items: listItems });
       listItems = [];
     }
   };
 
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
+  const lines = content.split("\n").map((l) => l.trim());
 
+  lines.forEach((line, i) => {
     if (!line) {
       flushParagraph();
       flushList();
-      continue;
+      return;
     }
 
-    if (line.startsWith("## ")) {
+    // Metnin başında tekrar eden yazı başlığı atlanır
+    if (!blocks.length && !paragraph.length && normalize(line) === normalize(title)) return;
+
+    const isaretli = line.match(/^(#{2,3})\s+(.*)$/);
+    const sade = isaretli ? isaretli[2].trim() : line;
+
+    if (/^sık sorulan sorular$/i.test(normalize(sade))) {
       flushParagraph();
       flushList();
-      blocks.push({ type: "h2", text: line.replace("## ", "").trim() });
-      continue;
+      sssBolumu = true;
+      return;
     }
 
-    if (line.startsWith("### ")) {
+    if (sssBolumu && /^\d+[.)]\s+/.test(sade) && sade.endsWith("?")) {
       flushParagraph();
       flushList();
-      blocks.push({ type: "h3", text: line.replace("### ", "").trim() });
-      continue;
+      sorular.push({ soru: sade.replace(/^\d+[.)]\s+/, ""), cevap: [] });
+      return;
     }
 
     if (line.startsWith("- ")) {
       flushParagraph();
-      listItems.push(line.replace("- ", "").trim());
-      continue;
+      listItems.push(line.slice(2).trim());
+      return;
+    }
+
+    // Tek başına duran (öncesi ve sonrası boş satır ya da paragraf başı) kısa satır başlıktır
+    const tekBasina = !paragraph.length && !sssBolumu;
+    if (isaretli || (tekBasina && baslikMi(line) && lines[i + 1] !== undefined)) {
+      flushList();
+      blocks.push({ type: isaretli?.[1] === "###" ? "h3" : "h2", text: sade });
+      return;
     }
 
     paragraph.push(line);
-  }
+  });
 
   flushParagraph();
   flushList();
 
-  return blocks;
+  return { blocks, sorular: sorular.filter((s) => s.cevap.length) };
 }
 
 export default async function BlogDetailPage({
@@ -196,7 +229,7 @@ export default async function BlogDetailPage({
   }
 
   const currentBlog = blog as BlogPost;
-  const blocks = parseContent(currentBlog.content);
+  const { blocks } = parseContent(currentBlog.content, currentBlog.title);
   const readingTime = getReadingTime(currentBlog.content);
 
   const { data: relatedData } = await supabase
@@ -216,37 +249,53 @@ export default async function BlogDetailPage({
     <div className="min-h-screen bg-white font-sans text-[#1a1a1a] selection:bg-[#093efe] selection:text-white">
       <Header />
 
-      <main className="px-5 pb-24 pt-28 md:px-10 md:pb-32 md:pt-36">
-        {/* Yazı başı */}
-        <header className="mx-auto max-w-[760px]">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-[14px] text-[#6b6b6b] transition-colors hover:text-[#1a1a1a]"
-          >
-            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
-            Bloga dön
-          </Link>
+      <main>
+        {/* Yazı başı: ortalanmış yol, kategori, başlık ve özet */}
+        <header className="px-5 pt-28 text-center md:px-10 md:pt-32">
+          <nav aria-label="Sayfa yolu" className="text-[13px] text-[#6b6b6b]">
+            <ol className="flex flex-wrap items-center justify-center gap-1">
+              <li className="inline-flex items-center gap-1">
+                <Link href="/" className="transition-colors hover:text-[#1a1a1a]">
+                  Ana sayfa
+                </Link>
+                <ChevronRight size={13} strokeWidth={1.75} aria-hidden />
+              </li>
+              <li className="inline-flex items-center gap-1">
+                <Link href="/blog" className="transition-colors hover:text-[#1a1a1a]">
+                  Blog
+                </Link>
+                <ChevronRight size={13} strokeWidth={1.75} aria-hidden />
+              </li>
+              <li aria-current="page" className="line-clamp-1 max-w-[260px] text-left sm:max-w-[420px]">
+                {currentBlog.title}
+              </li>
+            </ol>
+          </nav>
 
-          <p className="mt-8 text-[14px] text-[#6b6b6b]">
+          <p className="mt-10 text-[15px] text-[#6b6b6b]">
             {currentBlog.category} ·{" "}
-            {formatDate(currentBlog.published_at || currentBlog.created_at)} ·{" "}
-            {readingTime} dk okuma
+            {formatDate(currentBlog.published_at || currentBlog.created_at)}
           </p>
 
-          <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] md:text-[48px]">
+          <h1 className="mx-auto mt-3 max-w-[900px] text-[30px] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[40px]">
             {currentBlog.title}
           </h1>
 
           {currentBlog.meta_description && (
-            <p className="mt-5 text-[17px] leading-[1.6] text-[#1a1a1a]/70 md:text-[18px]">
+            <p className="mx-auto mt-5 max-w-[672px] text-[17px] leading-relaxed text-[#1a1a1a]/75 lg:text-[18px]">
               {currentBlog.meta_description}
             </p>
           )}
+
+          <p className="mt-7 inline-flex items-center gap-1.5 text-[14px] text-[#6b6b6b]">
+            <Clock3 size={15} strokeWidth={1.75} aria-hidden />
+            {readingTime} dk okuma
+          </p>
         </header>
 
         {/* Kapak */}
-        <div className="mx-auto mt-10 max-w-[1100px] md:mt-14">
-          <div className="relative aspect-[1200/630] overflow-hidden rounded-[24px] bg-[#f2f4f7]">
+        <div className="mx-auto mt-12 max-w-[1200px] px-3 md:mt-14 md:px-4">
+          <div className="relative aspect-[1200/630] overflow-hidden rounded-[20px] bg-[#f2f4f7] md:rounded-[28px]">
             <img
               src={kapakAdresi(currentBlog, "paylasim")}
               alt={currentBlog.title}
@@ -257,14 +306,14 @@ export default async function BlogDetailPage({
         </div>
 
         {/* İçerik */}
-        <article className="mx-auto mt-12 max-w-[680px] md:mt-16">
-          <div className="space-y-6 text-[17px] leading-[1.75] text-[#1a1a1a]/80">
+        <article className="mx-auto max-w-[680px] px-5 pt-16 md:pt-20">
+          <div className="text-[17px] leading-[1.75] text-[#1a1a1a] [&>*+*]:mt-5">
             {blocks.map((block, index) => {
               if (block.type === "h2") {
                 return (
                   <h2
                     key={index}
-                    className="pt-6 text-[26px] font-semibold leading-[1.2] tracking-[-0.03em] text-[#1a1a1a] md:text-[30px]"
+                    className="!mt-14 text-[24px] font-medium leading-[1.3] tracking-[-0.025em] md:text-[28px]"
                   >
                     {block.text}
                   </h2>
@@ -275,7 +324,7 @@ export default async function BlogDetailPage({
                 return (
                   <h3
                     key={index}
-                    className="pt-3 text-[20px] font-semibold leading-[1.3] tracking-[-0.02em] text-[#1a1a1a]"
+                    className="!mt-9 text-[20px] font-medium leading-[1.35] tracking-[-0.02em]"
                   >
                     {block.text}
                   </h3>
@@ -284,11 +333,10 @@ export default async function BlogDetailPage({
 
               if (block.type === "ul") {
                 return (
-                  <ul key={index} className="space-y-3">
+                  <ul key={index} className="list-disc space-y-2 pl-5 marker:text-[#1a1a1a]/40">
                     {block.items.map((item) => (
-                      <li key={item} className="flex gap-3">
-                        <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#1a1a1a]/40" />
-                        <span>{item}</span>
+                      <li key={item} className="pl-1">
+                        {item}
                       </li>
                     ))}
                   </ul>
@@ -300,47 +348,46 @@ export default async function BlogDetailPage({
           </div>
         </article>
 
-        {/* İletişim çağrısı */}
-        <aside className="mx-auto mt-20 max-w-[1100px] rounded-[28px] bg-[#f2f4f7] px-6 py-10 md:mt-24 md:px-12 md:py-12">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-[560px]">
-              <p className="text-[14px] text-[#6b6b6b]">Projenizi konuşalım</p>
-              <h2 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[32px]">
-                Web siteniz, reklamlarınız veya sosyal medyanız için net bir yol
-                haritası çıkaralım.
+        {/* İletişim çağrısı: hizmet sayfalarındaki maviden koyu laciverte geçişli kapanış kutusu */}
+        <aside className="mt-20 px-5 md:mt-28 md:px-10">
+          <div
+            className="mx-auto flex max-w-[1100px] flex-col gap-8 overflow-hidden rounded-[28px] px-7 py-10 text-white md:flex-row md:items-end md:justify-between md:px-14 md:py-16"
+            style={{ background: "radial-gradient(120% 140% at 10% 0%, #3d63ff 0%, #1638c9 22%, #0b1f73 48%, #060c2a 78%, #05070f 100%)" }}
+          >
+            <div>
+              <p className="text-[14px] text-white/65">Projenizi konuşalım</p>
+              <h2 className="mt-3 max-w-[560px] text-[30px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[42px]">
+                Web siteniz, reklamlarınız veya sosyal medyanız için net bir yol haritası çıkaralım.
               </h2>
             </div>
-            <Link
-              href="/iletisim"
-              className="group inline-flex h-11 w-max shrink-0 items-center gap-2 rounded-full bg-[#1a1a1a] px-5 text-[15px] text-white transition-colors hover:bg-[#1a1a1a]/85"
-            >
-              Teklif alın
-              <ArrowUpRight
-                size={16}
-                strokeWidth={1.75}
-                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </Link>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link href="/#tanisma" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[15px] text-[#0c0c0d] transition-colors hover:bg-white/85">
+                Görüşme planlayın
+                <ArrowRight size={16} strokeWidth={1.75} aria-hidden />
+              </Link>
+            </div>
           </div>
         </aside>
 
         {/* Diğer yazılar */}
-        <section className="mx-auto mt-20 max-w-[1100px] md:mt-24">
+        <section className="mx-auto max-w-[1100px] px-5 pb-24 pt-20 md:px-10 md:pb-32 md:pt-28">
           <div className="flex items-end justify-between gap-5">
-            <h2 className="text-[28px] font-semibold tracking-[-0.03em] md:text-[34px]">
-              Diğer yazılar
-            </h2>
+            <div>
+              <p className="text-[15px] text-[#6b6b6b]">Blog</p>
+              <h2 className="mt-3 text-[28px] font-semibold tracking-[-0.03em] md:text-[30px]">
+                Diğer yazılar
+              </h2>
+            </div>
             <Link
               href="/blog"
-              className="text-[15px] text-[#1a1a1a] underline decoration-1 underline-offset-4 hover:text-[#1a1a1a]/70"
+              className="text-[15px] underline decoration-1 underline-offset-4 hover:text-[#1a1a1a]/70"
             >
               Tümünü görün
             </Link>
           </div>
 
           {relatedBlogs.length > 0 ? (
-            <ul className="mt-8 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-10 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {relatedBlogs.map((post) => (
                 <li key={post.id}>
                   <Link href={`/blog/${post.slug}`} className="group block">
@@ -352,19 +399,19 @@ export default async function BlogDetailPage({
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                       />
                     </div>
-                    <p className="mt-5 text-[14px] text-[#6b6b6b]">
+                    <h3 className="mt-4 text-[17px] font-medium leading-6 tracking-[-0.02em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                      {post.title}
+                    </h3>
+                    <p className="mt-2 text-[14px] text-[#6b6b6b]">
                       {post.category} ·{" "}
                       {formatDate(post.published_at || post.created_at)}
                     </p>
-                    <h3 className="mt-2 text-[19px] font-medium leading-[1.35] tracking-[-0.03em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
-                      {post.title}
-                    </h3>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-8 rounded-[20px] bg-[#f2f4f7] px-6 py-12 text-center text-[16px] text-[#1a1a1a]/60">
+            <p className="mt-10 rounded-[20px] bg-[#f2f4f7] px-6 py-12 text-center text-[16px] text-[#1a1a1a]/60">
               Şimdilik başka blog yazısı yok.
             </p>
           )}

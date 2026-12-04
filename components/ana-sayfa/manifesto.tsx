@@ -2,14 +2,23 @@
 
 import { useEffect, useRef } from "react";
 
-/* Kaydırdıkça kelimeler griden siyaha dolar. */
+/* Kaydırdıkça kelimeler griden siyaha dolar.
+   sayfaBasi: metin sayfanın en üstündeyse ilerleme sayfanın kaydırılmasına göre hesaplanır;
+   böylece açılışta gri başlar, aşağı inildikçe dolar. */
 const TEXT =
   "Müşterileriniz sizi önce ekranda tanır. Web sitenizden reklamınıza, her paylaşımınızdan her mesajınıza kadar markanız aynı özeni taşımalı.";
 
-const WORDS = TEXT.split(" ");
-
-export default function Manifesto() {
-  const ref = useRef<HTMLParagraphElement>(null);
+export default function Manifesto({
+  metin = TEXT,
+  sayfaBasi = false,
+  baslik = false,
+}: {
+  metin?: string;
+  sayfaBasi?: boolean;
+  baslik?: boolean;
+}) {
+  const ref = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
+  const WORDS = metin.split(" ");
 
   useEffect(() => {
     const el = ref.current;
@@ -30,7 +39,9 @@ export default function Manifesto() {
       const start = vh * 0.85;
       const end = vh * 0.45;
       const total = start - end + r.height;
-      const progress = Math.min(1, Math.max(0, (start - r.top) / total));
+      const progress = sayfaBasi
+        ? Math.min(1, Math.max(0, window.scrollY / Math.max(200, r.height * 0.9)))
+        : Math.min(1, Math.max(0, (start - r.top) / total));
       const filled = progress * spans.length;
       spans.forEach((s, i) => {
         const t = Math.min(1, Math.max(0, filled - i));
@@ -51,11 +62,14 @@ export default function Manifesto() {
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [sayfaBasi]);
 
+  const Etiket = baslik ? "h1" : "p";
   return (
-    <section className="bg-white px-5 py-24 md:px-10 md:py-32 desk:py-40">
-      <p
+    <section
+      className={`bg-white px-5 md:px-10 ${sayfaBasi ? "pb-20 pt-36 md:pb-28 md:pt-44 desk:pt-52" : "py-24 md:py-32 desk:py-40"}`}
+    >
+      <Etiket
         ref={ref}
         className="mx-auto max-w-[920px] text-balance text-center text-[32px] font-medium leading-[1.15] tracking-[-0.035em] text-[#1a1a1a] md:text-[48px] desk:text-[56px]"
       >
@@ -70,7 +84,7 @@ export default function Manifesto() {
             {i < WORDS.length - 1 ? " " : ""}
           </span>
         ))}
-      </p>
+      </Etiket>
     </section>
   );
 }
