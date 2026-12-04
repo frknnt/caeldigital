@@ -25,7 +25,7 @@ const subjects = [
   "Genel İletişim",
 ];
 
-export default function Contact() {
+export default function Contact({ email = "destek@caeldigital.com" }: { email?: string }) {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -110,7 +110,7 @@ export default function Contact() {
                     E-posta Adresimiz
                   </p>
                   <p className="text-lg font-medium text-gray-600">
-                    destek@caeldigital.com
+                    {email}
                   </p>
                 </div>
               </div>

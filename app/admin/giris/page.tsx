@@ -1,152 +1,89 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-// import is avoided to prevent build-time module resolution errors in some environments
-// Supabase client will be loaded dynamically at runtime
+import { ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
+import { supabase } from "../_ui/supabase";
+import { Alan, Buton, Girdi, IKON, Uyari } from "../_ui/ui";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-
-let supabase: any = null;
-
-const getSupabase = async () => {
-  if (supabase) return supabase;
-  if (!supabaseUrl || !supabaseAnonKey) return null;
-
-  // dynamic import to avoid static type/module resolution issues
-  // @ts-ignore - some environments may not have the package types available at build time
-  const mod = await import("@supabase/supabase-js");
-  supabase = mod.createClient(supabaseUrl, supabaseAnonKey);
-  return supabase;
-};
-
-export default function AdminLoginPage() {
+export default function AdminGiris() {
   const router = useRouter();
+  const [eposta, setEposta] = useState("");
+  const [sifre, setSifre] = useState("");
+  const [goster, setGoster] = useState(false);
+  const [yukleniyor, setYukleniyor] = useState(false);
+  const [hata, setHata] = useState("");
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const girisYap = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
-
-    const client = await getSupabase();
-    if (!client) {
-      setError("Supabase bağlantısı eksik. ENV bilgilerini kontrol et.");
-      return;
-    }
-
-    if (!email.trim() || !password.trim()) {
-      setError("E-posta ve şifre alanlarını doldur.");
-      return;
-    }
-
-    setLoading(true);
-
-    const { error } = await client.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    setLoading(false);
-
+    setHata("");
+    if (!eposta.trim() || !sifre) return setHata("E-posta ve şifre alanlarını doldurun.");
+    setYukleniyor(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: eposta.trim(), password: sifre });
     if (error) {
-        console.log("Supabase login error:", error.message);
-         setError(error.message);
-         return;
+      setYukleniyor(false);
+      setHata(error.message === "Invalid login credentials" ? "E-posta ya da şifre hatalı." : error.message);
+      return;
     }
-
-    router.push("/admin/blog");
+    router.replace("/admin");
   };
 
   return (
-    <main className="fixed inset-0 z-[9999] flex overflow-hidden bg-white font-sans text-black">
+    <main className="fixed inset-0 z-[9990] flex items-center justify-center overflow-y-auto bg-white px-5 py-10 font-sans text-[#1a1a1a]">
+      <div className="w-full max-w-[420px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/cael-logo.webp" alt="Cael Digital" width={480} height={139} className="mx-auto h-8 w-auto" />
 
-      <section className="flex min-w-0 flex-1 items-center justify-center bg-white px-6 py-10">
-        <div className="w-full max-w-[520px]">
-          <div className="mb-10 lg:hidden">
-            <img
-              src="/caeldigitallogok.png"
-              alt="Cael Digital"
-              className="h-[48px] w-auto object-contain"
-            />
-          </div>
+        <div className="mt-10 rounded-[28px] bg-[#f2f4f7] p-6 md:p-8">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white">
+            <Lock {...IKON} aria-hidden />
+          </span>
+          <h1 className="mt-5 text-[28px] font-semibold leading-[1.1] tracking-[-0.035em]">Yönetim paneli</h1>
+          <p className="mt-2 text-[15px] leading-[1.6] text-[#6b6b6b]">Devam etmek için yönetici hesabınızla giriş yapın.</p>
 
-          <div className="rounded-[34px] border border-[#e1e5ec] bg-white p-8 shadow-[0_22px_60px_rgba(15,23,42,0.10)] sm:p-10">
-            <div className="mb-9">
-              <p className="mb-4 text-[14px] font-black uppercase tracking-[0.28em] text-[#093efe]">
-                ADMİN GİRİŞİ
-              </p>
-
-              <h2 className="text-[42px] font-black leading-tight tracking-[-0.04em]">
-                Hoş geldin.
-              </h2>
-
-              <p className="mt-3 text-[17px] leading-7 text-zinc-500">
-                Panele erişmek için yönetici hesabınla giriş yap.
-              </p>
-            </div>
-
-            <form onSubmit={handleLogin} className="space-y-5">
-              <label className="block">
-                <span className="mb-2 block text-[14px] font-black uppercase tracking-[0.18em]">
-                  E-posta
-                </span>
-
-                <input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  type="email"
-                  placeholder="admin@caeldigital.com"
-                  className="h-[58px] w-full rounded-[18px] border border-[#dfe3eb] bg-white px-5 text-[17px] outline-none transition focus:border-[#093efe]"
-                />
-              </label>
-
-              <label className="block">
-                <span className="mb-2 block text-[14px] font-black uppercase tracking-[0.18em]">
-                  Şifre
-                </span>
-
+          <form onSubmit={girisYap} className="mt-7 space-y-4" noValidate>
+            <Alan etiket="E-posta">
+              {(id) => (
+                <Girdi id={id} type="email" autoComplete="username" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="ornek@caeldigital.com" />
+              )}
+            </Alan>
+            <Alan etiket="Şifre">
+              {(id) => (
                 <div className="relative">
-                  <input
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    className="h-[58px] w-full rounded-[18px] border border-[#dfe3eb] bg-white px-5 pr-24 text-[17px] outline-none transition focus:border-[#093efe]"
+                  <Girdi
+                    id={id}
+                    type={goster ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={sifre}
+                    onChange={(e) => setSifre(e.target.value)}
+                    className="pr-12"
                   />
-
                   <button
                     type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[14px] font-black text-[#093efe]"
+                    onClick={() => setGoster((g) => !g)}
+                    aria-label={goster ? "Şifreyi gizle" : "Şifreyi göster"}
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#6b6b6b] hover:bg-[#f2f4f7]"
                   >
-                    {showPassword ? "Gizle" : "Göster"}
+                    {goster ? <EyeOff {...IKON} size={17} aria-hidden /> : <Eye {...IKON} size={17} aria-hidden />}
                   </button>
                 </div>
-              </label>
-
-              {error && (
-                <div className="rounded-[16px] border border-red-200 bg-red-50 px-5 py-4 text-[15px] font-bold text-red-600">
-                  {error}
-                </div>
               )}
+            </Alan>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="mt-3 h-[60px] w-full rounded-full bg-[#093efe] text-[18px] font-black text-white shadow-[0_14px_28px_rgba(9,62,254,0.26)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {loading ? "Giriş yapılıyor..." : "Panele Giriş Yap"}
-              </button>
-            </form>
-          </div>
+            {hata && <Uyari ton="kirmizi">{hata}</Uyari>}
+
+            <Buton type="submit" yukleniyor={yukleniyor} className="mt-2 w-full">
+              Giriş yap
+              {!yukleniyor && <ArrowRight {...IKON} size={16} aria-hidden />}
+            </Buton>
+          </form>
         </div>
-      </section>
+
+        <p className="mt-6 text-center text-[13.5px] text-[#9a9a9a]">
+          <Link href="/" className="hover:text-[#1a1a1a]">caeldigital.com</Link>
+        </p>
+      </div>
     </main>
   );
 }

@@ -3,38 +3,14 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { ArrowRight, Mail, Plus } from "lucide-react";
+import { VARSAYILAN_AYARLAR, VARSAYILAN_SSS } from "@/lib/site-varsayilan";
 
 /* Sorular soldan sağa koyudan griye açılır. */
 type Soru = { q: string | string[]; a: string };
 
-const FAQS: Soru[] = [
-  {
-    q: ["Bir proje süreci", "nasıl ilerliyor?"],
-    a: "Önce kısa bir tanışma görüşmesiyle markanızı ve hedeflerinizi dinliyoruz. Ardından kapsamı ve takvimi netleştiren bir teklif hazırlıyoruz; onayınızla tasarım, geliştirme ve yayın adımlarına geçiyoruz. Her aşamada sizden onay alarak ilerliyoruz.",
-  },
-  {
-    q: ["Web sitem", "ne kadar sürede hazır olur?"],
-    a: "Süre, sayfa sayısına ve istenen özelliklere göre değişir. Tanışma görüşmesinden sonra size net bir takvim veriyoruz ve süreç boyunca nerede olduğumuzu düzenli olarak paylaşıyoruz.",
-  },
-  {
-    q: ["Sosyal medya yönetimine", "neler dahil?"],
-    a: "İçerik planlama, post ve story tasarımları, metin yazımı, paylaşım takvimi ve aylık raporlama. Profilinizin bütün görünümünü markanızın diliyle uyumlu hale getiriyoruz.",
-  },
-  {
-    q: ["Meta reklam bütçesini", "kim yönetiyor?"],
-    a: "Reklam bütçesi sizin hesabınızdan harcanır; biz hedef kitleyi, kreatifleri ve bütçe dağılımını yönetiyoruz. Sonuçları düzenli olarak raporluyor, performansa göre kampanyaları optimize ediyoruz.",
-  },
-  {
-    q: ["İşten memnun kalmazsam", "ne oluyor?"],
-    a: "Her teslimden önce sizin onayınızı alıyoruz ve geri bildirimlerinize göre revizyon yapıyoruz. Amacımız, ortaya çıkan işin markanızı gerçekten temsil etmesi.",
-  },
-  {
-    q: ["Sadece tek bir hizmet", "alabilir miyim?"],
-    a: "Elbette. Web sitesi, sosyal medya, reklam veya grafik tasarım hizmetlerimizi ayrı ayrı da alabilirsiniz. Birlikte alındığında ise tüm kanallarda aynı dil ve aynı özenle ilerliyoruz.",
-  },
-];
+/* Varsayılan: ana sayfa soruları; soru metnindeki satır sonu koyu/gri bölümü ayırır */
+const FAQS: Soru[] = VARSAYILAN_SSS.map((s) => ({ q: s.question.split("\n"), a: s.answer }));
 
-const EMAIL = "destek@caeldigital.com";
 
 /* Hizmet sayfaları kendi sorularını verir; JSON-LD orada ayrıca basıldığı için kapatılabilir. */
 export default function SssIletisim({
@@ -42,7 +18,9 @@ export default function SssIletisim({
   jsonLd: withJsonLd = true,
   tanismaHref = "#tanisma",
   sectionId = "iletisim",
+  email = VARSAYILAN_AYARLAR.email,
 }: {
+  email?: string;
   faqs?: Soru[];
   jsonLd?: boolean;
   tanismaHref?: string;
@@ -100,13 +78,13 @@ export default function SssIletisim({
             />
           </Link>
 
-          <a href={`mailto:${EMAIL}`} className="group mt-9 flex items-center gap-3">
+          <a href={`mailto:${email}`} className="group mt-9 flex items-center gap-3">
             <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#f7f7f7] text-[#1a1a1a] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.18),inset_0_1px_0_#fff]">
               <Mail size={14} strokeWidth={2} />
             </span>
             <span className="text-[11px] leading-[1.35]">
               <span className="block text-[#5c5c5c]">E-postayla yazmayı mı tercih edersiniz?</span>
-              <span className="block font-medium">{EMAIL}</span>
+              <span className="block font-medium">{email}</span>
             </span>
           </a>
         </div>

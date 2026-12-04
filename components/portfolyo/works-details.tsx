@@ -1,106 +1,25 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
-import WorksGrid, { type Marka, type Work } from "./works-grid";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
-/* Yayındaki web siteleri: tanıtım fotoğrafları public/web-tasarim altında */
-const SITES: Marka[] = [
-  {
-    id: "harmony",
-    ad: "Harmony Balaton Villa",
-    url: "https://harmonybalatonvilla.com",
-    alan: "harmonybalatonvilla.com",
-    sektor: "Konaklama, Macaristan",
-    aciklama: "Dört dilde yayın yapan, müsaitlik sorgulayıp rezervasyon talebi alan bir villa sitesi.",
-    hizmetler: ["Web sitesi"],
-    gorsel: "/web-tasarim/harmony-vitrin.webp",
-    tip: "site",
-  },
-  {
-    id: "rdb",
-    ad: "Red Design Building",
-    url: "https://rdb.caeldigital.com",
-    alan: "rdb.caeldigital.com",
-    sektor: "Ticari mekân tasarımı, İzmir",
-    aciklama: "Kafe ve ticari mekân projelerini sergileyen, proje görüşmesine yönlendiren marka sitesinin arayüzünü tasarlayıp siteyi hayata geçirdik.",
-    hizmetler: ["UI tasarımı", "Web sitesi"],
-    gorsel: "/web-tasarim/rdb-ui-kart.webp",
-    tip: "site",
-  },
-  {
-    id: "ascw",
-    ad: "Akdoğan Sürücü Kursu",
-    url: "https://ascw.caeldigital.com",
-    alan: "ascw.caeldigital.com",
-    sektor: "Sürücü kursu, Buca",
-    aciklama: "Ehliyet sınıflarını ve eğitim sürecini anlatan, ön kayda yönlendiren bir kurum sitesi.",
-    hizmetler: ["Web sitesi"],
-    gorsel: "/web-tasarim/ascw-vitrin.webp",
-    tip: "site",
-  },
-];
-
-/* Veritabanındaki hizmet adlarını sayfadaki etiketlere çevirir */
-const ETIKET: Record<string, string> = {
-  "Web Site Kurulumu": "Web sitesi",
-  "Katalog Tasarımı": "Katalog tasarımı",
-  "Grafik Tasarım": "Grafik tasarım",
-};
-
-/* Veritabanındaki bazı markalar için hazırlanan tanıtım görseli ve canlı site adresi */
-const VITRIN: { ad: RegExp; gorsel: string; url?: string; alan?: string }[] = [
-  { ad: /^mito gusto/i, gorsel: "/web-tasarim/mito-vitrin-tam.webp", url: "https://mitogusto.com.tr", alan: "mitogusto.com.tr" },
-  /* Canlı sitesi yok: kart ilgili hizmet sayfasına yönlenir */
-  { ad: /^as-?dem/i, gorsel: "/web-tasarim/asdem-katalog-kart.webp" },
-  { ad: /^f(ı|i)st(ı|i)k/i, gorsel: "/web-tasarim/fistik-kartvizit-kart.webp" },
-];
-
-/* Aynı markaya ait işleri tek kartta toplar */
-function markalaraAyir(works: Work[]): Marka[] {
-  const harita = new Map<string, Marka>();
-  for (const w of works) {
-    const hizmet = ETIKET[w.service] ?? w.service;
-    const m = harita.get(w.brand_name);
-    if (m) {
-      if (!m.hizmetler.includes(hizmet)) m.hizmetler.push(hizmet);
-      continue;
-    }
-    const vitrin = VITRIN.find((v) => v.ad.test(w.brand_name));
-    harita.set(w.brand_name, {
-      id: w.id,
-      ad: w.brand_name,
-      sektor: w.sector,
-      aciklama: w.description,
-      hizmetler: [hizmet],
-      gorsel: vitrin?.gorsel ?? (w.image_url || "/mitogustologo.png"),
-      tip: vitrin ? "site" : "logo",
-      url: vitrin?.url,
-      alan: vitrin?.alan,
-    });
-  }
-  return [...harita.values()];
-}
+import WorksGrid, { type Marka } from "./works-grid";
+import { getProjeler } from "@/lib/site-icerik";
+import { alanAdi } from "@/lib/site-varsayilan";
 
 const WRAP = "mx-auto max-w-[1100px]";
 
 export default async function WorksDetails() {
-  const { data, error } = await supabase
-    .from("portfolios")
-    .select("id,image_url,brand_name,description,service,sector")
-    .eq("is_published", true)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Portfolio fetch error:", error.message);
-  }
-
-  const markalar = [...SITES, ...markalaraAyir((data || []) as Work[])];
+  /* Projeler admin panelinden gelir */
+  const projeler = await getProjeler();
+  const markalar: Marka[] = projeler.map((p) => ({
+    id: p.id,
+    ad: p.name,
+    sektor: p.sector,
+    aciklama: p.description,
+    hizmetler: p.services,
+    gorsel: p.image_url || "/mitogustologo.png",
+    tip: p.card_type,
+    url: p.site_url || undefined,
+    alan: alanAdi(p.site_url),
+  }));
 
   return (
     <>

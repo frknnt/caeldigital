@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HizmetSayfasi from "@/components/hizmet-sayfasi/hizmet-sayfasi";
-import { WEB } from "@/components/hizmet-sayfasi/veriler";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Web Sitesi Tasarımı",
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <HizmetSayfasi data={WEB} />;
+  return <HizmetSayfasi slug="web-sitesi-tasarimi" />;
 }

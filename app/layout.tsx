@@ -3,6 +3,7 @@ import MetaPixel from "@/components/shared/meta-pixel";
 import CookieConsentBanner from "@/components/shared/cookie-consent";
 import localFont from "next/font/local";
 import "./globals.css";
+import { getAyarlar } from "@/lib/site-icerik";
 
 const mazzard = localFont({
   src: [
@@ -69,7 +70,7 @@ export const metadata: Metadata = {
   },
 };
 
-const organizationJsonLd = {
+const organizationJsonLdTemel = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Cael Digital",
@@ -78,20 +79,22 @@ const organizationJsonLd = {
   image: "https://caeldigital.com/og-image.png",
   description:
     "Web site kurulumu, sosyal medya yönetimi ve reklam yönetimi hizmetleri sunan dijital ajans.",
-  email: "destek@caeldigital.com",
-  telephone: "+90 544 633 43 57",
   areaServed: "TR",
-  sameAs: [
-    "https://instagram.com/caeldigitalcom",
-    "https://www.facebook.com/profile.php?id=61574537097317",
-  ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  /* İletişim bilgileri admin panelinden gelir */
+  const ayarlar = await getAyarlar();
+  const organizationJsonLd = {
+    ...organizationJsonLdTemel,
+    email: ayarlar.email,
+    telephone: ayarlar.phone,
+    sameAs: [ayarlar.instagram_url, ayarlar.facebook_url].filter(Boolean),
+  };
   return (
     <html lang="tr" className={mazzard.variable}>
       <body className={`${mazzard.className} antialiased`}>

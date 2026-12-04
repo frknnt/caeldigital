@@ -98,7 +98,7 @@ export function faqJsonLd(faqs: Faq[]) {
   };
 }
 
-export default function HizmetSablonu({ data }: { data: ServiceData }) {
+export default function HizmetSablonu({ data, email }: { data: ServiceData; email?: string }) {
 
   return (
     <>
@@ -152,7 +152,7 @@ export default function HizmetSablonu({ data }: { data: ServiceData }) {
       {data.showcase}
 
       {/* 8) Sorular: ana sayfadaki SSS ile aynı yapı */}
-      <SssIletisim faqs={data.faqs} jsonLd={false} tanismaHref="/#tanisma" sectionId="sss" />
+      <SssIletisim faqs={data.faqs} jsonLd={false} tanismaHref="/#tanisma" sectionId="sss" email={email} />
 
       {/* 9) Kapanış: marka mavisinden koyu laciverte geçişli kutu */}
       <section className="px-5 pb-24 md:px-10 md:pb-32">

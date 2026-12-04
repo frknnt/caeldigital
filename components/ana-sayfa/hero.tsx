@@ -3,18 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import PixelIcon from "../shared/pixel-icon";
+import type { MusteriLogosu } from "@/lib/site-varsayilan";
 
-/* Müşteri logoları: beyaz, şeffaf zeminli. h: logonun şeritteki yüksekliği, w: dosyanın genişliği (yükseklik 80) */
-const LOGOS = [
-  { src: "/musteriler/harmony.png", ad: "Harmony Balaton Villa", h: "h-[30px]", w: 408 },
-  { src: "/musteriler/akdogan.png", ad: "Akdoğan Sürücü Kursu", h: "h-[40px]", w: 71 },
-  { src: "/musteriler/mito-gusto.png", ad: "Mito Gusto", h: "h-[38px]", w: 166 },
-  { src: "/musteriler/asdem.png", ad: "AS-DEM", h: "h-[34px]", w: 105 },
-  { src: "/musteriler/red-design-building.png", ad: "Red Design Building", h: "h-[30px]", w: 173 },
-  { src: "/musteriler/fistik-besitarim.png", ad: "Fıstık Besi&Tarım", h: "h-[36px]", w: 76 },
-];
-
-/* Alt kısımdaki kademeli bulanıklık katmanları (8 kat, her biri bir öncekinin iki katı). */
 const BLUR_LAYERS = Array.from({ length: 8 }, (_, i) => {
   const s = i * 12.5;
   return {
@@ -23,7 +13,8 @@ const BLUR_LAYERS = Array.from({ length: 8 }, (_, i) => {
   };
 });
 
-export default function Hero() {
+/* Müşteri logoları admin panelinden gelir (beyaz, şeffaf zeminli sürüm) */
+export default function Hero({ logolar }: { logolar: MusteriLogosu[] }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const [cursorOn, setCursorOn] = useState(false);
@@ -203,13 +194,13 @@ export default function Hero() {
           <div className="sp-ticker mt-2.5 overflow-hidden rounded-[10px]">
             <ul className="sp-ticker-track flex w-max">
               {[0, 1, 2, 3].flatMap((copy) =>
-                LOGOS.map((l, i) => (
+                logolar.filter((l) => l.logo_url).map((l, i) => (
                   <li
                     key={`${copy}-${i}`}
                     className="mr-2.5 flex h-[57px] w-[189px] shrink-0 items-center justify-center"
                     aria-hidden={copy > 0}
                   >
-                    <img src={l.src} alt={copy === 0 ? l.ad : ""} width={l.w} height={80} decoding="async" className={`${l.h} w-auto max-w-[150px] object-contain opacity-90`} />
+                    <img src={l.logo_url} alt={copy === 0 ? l.name : ""} decoding="async" style={{ height: l.hero_height }} className="w-auto max-w-[150px] object-contain opacity-90" />
                   </li>
                 )),
               )}

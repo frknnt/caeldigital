@@ -1,49 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-/* url: canlı site (yeni sekmede açılır), href: site içi sayfa */
-const PROJECTS: {
-  name: string;
-  work: string;
-  sector: string;
-  image: string;
-  alt: string;
-  url?: string;
-  href?: string;
-}[] = [
-  {
-    name: "Harmony Balaton Villa",
-    work: "Web Sitesi",
-    sector: "Konaklama",
-    url: "https://harmonybalatonvilla.com",
-    image: "/web-tasarim/harmony-vitrin.webp",
-    alt: "Harmony Balaton Villa web sitesi dizüstü bilgisayar ekranında",
-  },
-  {
-    name: "Akdoğan Sürücü Kursu",
-    work: "Web Sitesi",
-    sector: "Sürücü Kursu",
-    url: "https://ascw.caeldigital.com",
-    image: "/web-tasarim/ascw-vitrin.webp",
-    alt: "Akdoğan Sürücü Kursu web sitesi dizüstü bilgisayar ekranında",
-  },
-  {
-    name: "Mito Gusto",
-    work: "Web Sitesi",
-    sector: "Pasta & Tatlı",
-    url: "https://mitogusto.com.tr",
-    image: "/web-tasarim/mito-vitrin-tam.webp",
-    alt: "Mito Gusto web sitesi dizüstü bilgisayar ekranında",
-  },
-  {
-    name: "AS-DEM",
-    work: "Katalog Tasarımı",
-    sector: "Endüstriyel Mutfak",
-    href: "/hizmetlerimiz/grafik-tasarim",
-    image: "/web-tasarim/asdem-katalog-kart.webp",
-    alt: "AS-DEM endüstriyel mutfak cihazları kataloğunun ön ve arka kapağı",
-  },
-];
+import { hizmetSayfasi, type Proje } from "@/lib/site-varsayilan";
 
 function AllProjectsLink() {
   return (
@@ -67,7 +25,8 @@ function AllProjectsLink() {
   );
 }
 
-export default function Calismalar() {
+/* Projeler admin panelinden gelir: "Ana sayfada göster" işaretli olanlar */
+export default function Calismalar({ projeler }: { projeler: Proje[] }) {
   return (
     <section
       id="works"
@@ -93,21 +52,23 @@ export default function Calismalar() {
 
         {/* Proje kartları */}
         <ul className="mt-12 grid gap-x-6 gap-y-10 md:mt-16 md:grid-cols-2">
-          {PROJECTS.map((p) => {
-            const Kart = p.url ? "a" : Link;
+          {projeler.filter((p) => p.show_on_home).map((p) => {
+            const url = p.site_url || undefined;
+            const Kart = url ? "a" : Link;
+            const href = url ?? hizmetSayfasi(p.home_label) ?? hizmetSayfasi(p.services[0]) ?? "/portfolyo";
             return (
-              <li key={p.name}>
+              <li key={p.id}>
                 <Kart
-                  href={p.url ?? p.href ?? "/portfolyo"}
-                  {...(p.url
+                  href={href}
+                  {...(url
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
                   className="group block"
                 >
                   <div className="relative aspect-[5/4] overflow-hidden rounded-[20px] bg-[#f2f4f7]">
                     <img
-                      src={p.image}
-                      alt={p.alt}
+                      src={p.image_url}
+                      alt={p.image_alt || p.name}
                       width={1000}
                       height={800}
                       loading="lazy"
@@ -129,7 +90,7 @@ export default function Calismalar() {
                   <div className="mt-4 px-1 text-[16px] leading-[21px]">
                     <p className="font-medium text-[#1d2029]">{p.name}</p>
                     <p className="mt-1 text-[#49505d]">
-                      {p.work} · {p.sector}
+                      {[p.home_label, p.home_sector || p.sector].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                 </Kart>

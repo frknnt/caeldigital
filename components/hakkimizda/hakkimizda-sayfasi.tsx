@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { MusteriLogosu } from "@/lib/site-varsayilan";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -80,16 +81,8 @@ const KARSILASTIRMA = [
   { k: "Süreç", a: "Brief, bekleme, sürpriz teslim", b: "Her adımda onayınızla ilerleyen plan" },
 ];
 
-/* Müşteri logolarının renkli sürümleri (public/musteriler/renkli). Akdoğan ve AS-DEM beyaz zeminli
+/* Müşteri logolarının renkli sürümleri admin panelinden gelir. Akdoğan ve AS-DEM beyaz zeminli
    olduğu için şerit beyaz zemin üzerinde durur. */
-const LOGOLAR = [
-  { src: "/musteriler/renkli/harmony.png", ad: "Harmony Balaton Villa", h: "h-[26px]" },
-  { src: "/musteriler/renkli/akdogan.png", ad: "Akdoğan Sürücü Kursu", h: "h-[44px]" },
-  { src: "/musteriler/renkli/mito-gusto.png", ad: "Mito Gusto", h: "h-[34px]" },
-  { src: "/musteriler/renkli/asdem.png", ad: "AS-DEM", h: "h-[38px]" },
-  { src: "/musteriler/renkli/red-design-building.png", ad: "Red Design Building", h: "h-[28px]" },
-  { src: "/musteriler/renkli/fistik-besitarim.png", ad: "Fıstık Besi&Tarım", h: "h-[38px]" },
-];
 
 /* Referans görselleri: üstte iki büyük (Harmony, Akdoğan), altta iki geniş (Mito Gusto, Red Design Building).
    alan: kartın oranı; büyükler mobilde de tam genişlik */
@@ -100,7 +93,7 @@ const ISLER = [
   { src: "/web-tasarim/rdb-ui-kart.webp", marka: "Red Design Building", is: "Kurumsal web sitesi", alan: "aspect-square md:aspect-[16/10]" },
 ];
 
-export default function HakkimizdaSayfasi() {
+export default function HakkimizdaSayfasi({ logolar }: { logolar: MusteriLogosu[] }) {
   return (
     <>
       {/* 0) Giriş: ana sayfadaki gibi kaydırdıkça dolan yazı; sayfanın başlığı */}
@@ -238,17 +231,18 @@ export default function HakkimizdaSayfasi() {
           <div className="sp-ticker overflow-hidden">
             <ul className="sp-ticker-track flex w-max items-center">
               {[0, 1, 2, 3].flatMap((kopya) =>
-                LOGOLAR.map((l) => (
+                logolar.filter((l) => l.logo_color_url).map((l) => (
                   <li
-                    key={`${kopya}-${l.src}`}
+                    key={`${kopya}-${l.id}`}
                     aria-hidden={kopya > 0}
                     className="flex h-[52px] w-[170px] shrink-0 items-center justify-center md:w-[200px]"
                   >
                     <img
-                      src={l.src}
-                      alt={kopya === 0 ? l.ad : ""}
+                      src={l.logo_color_url}
+                      alt={kopya === 0 ? l.name : ""}
                       decoding="async"
-                      className={`${l.h} w-auto max-w-[140px] object-contain`}
+                      style={{ height: l.about_height }}
+                      className="w-auto max-w-[140px] object-contain"
                     />
                   </li>
                 )),

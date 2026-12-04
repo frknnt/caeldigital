@@ -8,8 +8,9 @@ import SssIletisim from "../components/ana-sayfa/sss-iletisim";
 import TanismaTakvimi from "../components/ana-sayfa/tanisma-takvimi";
 import SonRehberler from "../components/ana-sayfa/son-rehberler";
 import type { Metadata } from "next";
+import { getAyarlar, getLogolar, getProjeler, getSss } from "@/lib/site-icerik";
 
-// Son blog yazıları 5 dakikada bir yenilenir.
+// Son blog yazıları ve panelden gelen içerik 5 dakikada bir yenilenir (panelden kayıtta hemen).
 export const revalidate = 300;
 
 export const metadata: Metadata = {
@@ -21,19 +22,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const [projeler, logolar, sss, ayarlar] = await Promise.all([getProjeler(), getLogolar(), getSss(), getAyarlar()]);
+
   return (
     <div className="bg-white min-h-screen text-[#1a1a1a] font-sans selection:bg-[#093efe] selection:text-white">
       <Header />
       
       <main>
-        <Hero />
+        <Hero logolar={logolar} />
         <Manifesto />
         <HizmetVitrini />
         
-        <Calismalar />
+        <Calismalar projeler={projeler} />
         
-        <SssIletisim />
+        <SssIletisim
+          faqs={sss.map((s) => ({ q: s.question.split("\n"), a: s.answer }))}
+          email={ayarlar.email}
+        />
         <TanismaTakvimi />
         <SonRehberler />
       </main>

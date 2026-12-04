@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Mail, Phone } from "lucide-react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa6";
+import { getAyarlar } from "@/lib/site-icerik";
+import { telLinki } from "@/lib/site-varsayilan";
 
 const COLUMNS = [
   {
@@ -32,18 +34,16 @@ const COLUMNS = [
   },
 ];
 
-const SOCIAL = [
-  { label: "Instagram", href: "https://instagram.com/caeldigitalcom", icon: FaInstagram },
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=61574537097317",
-    icon: FaFacebookF,
-  },
-];
-
 const linkCls = "min-h-6 text-white/80 transition-colors hover:text-white";
 
-export default function Footer() {
+/* İletişim bilgileri ve sosyal medya adresleri admin panelinden gelir */
+export default async function Footer() {
+  const ayarlar = await getAyarlar();
+  const SOCIAL = [
+    { label: "Instagram", href: ayarlar.instagram_url, icon: FaInstagram },
+    { label: "Facebook", href: ayarlar.facebook_url, icon: FaFacebookF },
+  ].filter((s) => s.href);
+
   return (
     <footer className="bg-white px-3 pb-3">
       <div className="relative isolate overflow-hidden rounded-[20px] bg-[#0c0c0d] text-white">
@@ -67,13 +67,13 @@ export default function Footer() {
               </p>
               <ul className="mt-6 space-y-2.5 text-[15px]">
                 <li>
-                  <a href="mailto:destek@caeldigital.com" className={`inline-flex items-center gap-2.5 ${linkCls}`}>
-                    <Mail size={16} strokeWidth={1.75} aria-hidden /> destek@caeldigital.com
+                  <a href={`mailto:${ayarlar.email}`} className={`inline-flex items-center gap-2.5 ${linkCls}`}>
+                    <Mail size={16} strokeWidth={1.75} aria-hidden /> {ayarlar.email}
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+905446334357" className={`inline-flex items-center gap-2.5 ${linkCls}`}>
-                    <Phone size={16} strokeWidth={1.75} aria-hidden /> +90 544 633 43 57
+                  <a href={telLinki(ayarlar.phone)} className={`inline-flex items-center gap-2.5 ${linkCls}`}>
+                    <Phone size={16} strokeWidth={1.75} aria-hidden /> {ayarlar.phone}
                   </a>
                 </li>
                 <li>

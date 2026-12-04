@@ -3,6 +3,9 @@ import Footer from "@/components/layout/footer";
 import ContactDetails from "@/components/iletisim/contact-details";
 import Contact from "@/components/iletisim/contact-form";
 import { Metadata } from "next";
+import { getAyarlar } from "@/lib/site-icerik";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "İletişim",
@@ -13,7 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const ayarlar = await getAyarlar();
   return (
     <div className="bg-[#f8f9fa] min-h-screen text-gray-900 font-sans selection:bg-[#093efe] selection:text-white">
       <Header />
@@ -25,7 +29,7 @@ export default function ContactPage() {
         <ContactDetails />
         
         {/* 3. İletişim Formu (Contact) alanı */}
-        <Contact />
+        <Contact email={ayarlar.email} />
       </main>
 
       <Footer />

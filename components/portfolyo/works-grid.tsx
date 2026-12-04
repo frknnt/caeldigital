@@ -3,16 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-
-/* Supabase'deki tek bir iş kaydı */
-export type Work = {
-  id: string;
-  image_url: string | null;
-  brand_name: string;
-  description: string;
-  service: string;
-  sector: string;
-};
+import { hizmetSayfasi as hizmetLinki } from "@/lib/site-varsayilan";
 
 /* Sayfada gösterilen marka: aynı markanın işleri tek kartta toplanır */
 export type Marka = {
@@ -31,13 +22,7 @@ export type Marka = {
 const HEPSI = "Tümü";
 
 /* Canlı sitesi olmayan işler, ilgili hizmet sayfasına yönlenir */
-const HIZMET_SAYFASI: Record<string, string> = {
-  "Web sitesi": "/hizmetlerimiz/web-sitesi-tasarimi",
-  "UI tasarımı": "/hizmetlerimiz/web-sitesi-tasarimi",
-  "Katalog tasarımı": "/hizmetlerimiz/grafik-tasarim",
-  "Grafik tasarım": "/hizmetlerimiz/grafik-tasarim",
-};
-const hizmetSayfasi = (m: Marka) => HIZMET_SAYFASI[m.hizmetler[0]] ?? "/hizmetlerimiz";
+const hizmetSayfasi = (m: Marka) => hizmetLinki(m.hizmetler[0]) ?? "/hizmetlerimiz";
 
 /* Bazı filtrelerde büyük kartta gösterilecek iş */
 const ONE_CIKAN: Record<string, RegExp> = {

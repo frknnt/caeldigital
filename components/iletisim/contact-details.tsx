@@ -1,24 +1,15 @@
 import { Headphones, Mail, MapPin } from "lucide-react";
+import { getAyarlar } from "@/lib/site-icerik";
 
-const contactItems = [
-  {
-    title: "E-posta adresi",
-    value: "destek@caeldigital.com",
-    icon: Mail,
-  },
-  {
-    title: "Telefon numarası",
-    value: "+90 544 633 43 57",
-    icon: Headphones,
-  },
-  {
-    title: "Konumumuz",
-    value: "Türkiye, İzmir",
-    icon: MapPin,
-  },
-];
+/* İletişim bilgileri admin panelinden gelir */
+export default async function ContactDetails() {
+  const ayarlar = await getAyarlar();
+  const contactItems = [
+    { title: "E-posta adresi", value: ayarlar.email, icon: Mail },
+    { title: "Telefon numarası", value: ayarlar.phone, icon: Headphones },
+    { title: "Konumumuz", value: ayarlar.location, icon: MapPin },
+  ];
 
-export default function ContactDetails() {
   return (
     <section className="px-5 py-12 sm:px-8 lg:px-12 ">
       <div className="mx-auto grid max-w-[1180px] gap-5 md:grid-cols-3 pt-24">
