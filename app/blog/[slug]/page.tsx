@@ -6,8 +6,6 @@ import { kapakAdresi } from "@/lib/blog-kapak";
 import {
   ArrowLeft,
   ArrowUpRight,
-  CalendarDays,
-  Clock3,
 } from "lucide-react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -215,173 +213,161 @@ export default async function BlogDetailPage({
   const relatedBlogs = (relatedData || []) as BlogPost[];
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] text-[#08080c]">
+    <div className="min-h-screen bg-white font-sans text-[#1a1a1a] selection:bg-[#093efe] selection:text-white">
       <Header />
 
-      <main className="relative overflow-hidden pt-36 md:pt-44">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-[-180px] top-[-140px] h-[520px] w-[520px] rounded-full bg-[#093efe]/10 blur-[140px]" />
-          <div className="absolute right-[-180px] top-[220px] h-[560px] w-[560px] rounded-full bg-[#093efe]/14 blur-[160px]" />
-          <div className="absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(circle_at_top,rgba(9,62,254,0.10),transparent_56%)]" />
+      <main className="px-5 pb-24 pt-28 md:px-10 md:pb-32 md:pt-36">
+        {/* Yazı başı */}
+        <header className="mx-auto max-w-[760px]">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 text-[14px] text-[#6b6b6b] transition-colors hover:text-[#1a1a1a]"
+          >
+            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
+            Bloga dön
+          </Link>
+
+          <p className="mt-8 text-[14px] text-[#6b6b6b]">
+            {currentBlog.category} ·{" "}
+            {formatDate(currentBlog.published_at || currentBlog.created_at)} ·{" "}
+            {readingTime} dk okuma
+          </p>
+
+          <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] md:text-[48px]">
+            {currentBlog.title}
+          </h1>
+
+          {currentBlog.meta_description && (
+            <p className="mt-5 text-[17px] leading-[1.6] text-[#1a1a1a]/70 md:text-[18px]">
+              {currentBlog.meta_description}
+            </p>
+          )}
+        </header>
+
+        {/* Kapak */}
+        <div className="mx-auto mt-10 max-w-[1100px] md:mt-14">
+          <div className="relative aspect-[1200/630] overflow-hidden rounded-[24px] bg-[#f2f4f7]">
+            <img
+              src={kapakAdresi(currentBlog, "paylasim")}
+              alt={currentBlog.title}
+              fetchPriority="high"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
         </div>
 
-        <section className="relative px-5 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[980px]">
+        {/* İçerik */}
+        <article className="mx-auto mt-12 max-w-[680px] md:mt-16">
+          <div className="space-y-6 text-[17px] leading-[1.75] text-[#1a1a1a]/80">
+            {blocks.map((block, index) => {
+              if (block.type === "h2") {
+                return (
+                  <h2
+                    key={index}
+                    className="pt-6 text-[26px] font-semibold leading-[1.2] tracking-[-0.03em] text-[#1a1a1a] md:text-[30px]"
+                  >
+                    {block.text}
+                  </h2>
+                );
+              }
+
+              if (block.type === "h3") {
+                return (
+                  <h3
+                    key={index}
+                    className="pt-3 text-[20px] font-semibold leading-[1.3] tracking-[-0.02em] text-[#1a1a1a]"
+                  >
+                    {block.text}
+                  </h3>
+                );
+              }
+
+              if (block.type === "ul") {
+                return (
+                  <ul key={index} className="space-y-3">
+                    {block.items.map((item) => (
+                      <li key={item} className="flex gap-3">
+                        <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#1a1a1a]/40" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              }
+
+              return <p key={index}>{block.text}</p>;
+            })}
+          </div>
+        </article>
+
+        {/* İletişim çağrısı */}
+        <aside className="mx-auto mt-20 max-w-[1100px] rounded-[28px] bg-[#f2f4f7] px-6 py-10 md:mt-24 md:px-12 md:py-12">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-[560px]">
+              <p className="text-[14px] text-[#6b6b6b]">Projenizi konuşalım</p>
+              <h2 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[32px]">
+                Web siteniz, reklamlarınız veya sosyal medyanız için net bir yol
+                haritası çıkaralım.
+              </h2>
+            </div>
+            <Link
+              href="/iletisim"
+              className="group inline-flex h-11 w-max shrink-0 items-center gap-2 rounded-full bg-[#1a1a1a] px-5 text-[15px] text-white transition-colors hover:bg-[#1a1a1a]/85"
+            >
+              Teklif alın
+              <ArrowUpRight
+                size={16}
+                strokeWidth={1.75}
+                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
+          </div>
+        </aside>
+
+        {/* Diğer yazılar */}
+        <section className="mx-auto mt-20 max-w-[1100px] md:mt-24">
+          <div className="flex items-end justify-between gap-5">
+            <h2 className="text-[28px] font-semibold tracking-[-0.03em] md:text-[34px]">
+              Diğer yazılar
+            </h2>
             <Link
               href="/blog"
-              className="mb-10 inline-flex h-[48px] items-center gap-3 rounded-full border border-zinc-200 bg-white px-5 text-sm font-bold text-zinc-700 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition hover:border-[#093efe]/30 hover:text-[#093efe]"
+              className="text-[15px] text-[#1a1a1a] underline decoration-1 underline-offset-4 hover:text-[#1a1a1a]/70"
             >
-              <ArrowLeft size={18} />
-              Bloga Dön
+              Tümünü görün
             </Link>
-
-            <p className="mb-5 text-center text-xs font-black uppercase tracking-[0.35em] text-[#093efe] md:text-left">
-              Cael Digital Blog
-            </p>
-
-            <h1 className="mx-auto max-w-[880px] text-center text-[42px] font-black leading-[0.98] tracking-[-0.055em] text-[#08080c] sm:text-[58px] md:text-left lg:text-[72px]">
-              {currentBlog.title}
-            </h1>
-
-            <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
-              <span className="inline-flex h-[40px] items-center rounded-full border border-zinc-200 bg-white px-4 text-sm font-bold text-zinc-700 shadow-[0_8px_22px_rgba(15,23,42,0.05)]">
-                {currentBlog.category}
-              </span>
-
-              <span className="inline-flex h-[40px] items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-bold text-zinc-700 shadow-[0_8px_22px_rgba(15,23,42,0.05)]">
-                <CalendarDays size={16} className="text-[#093efe]" />
-                {formatDate(currentBlog.published_at || currentBlog.created_at)}
-              </span>
-
-              <span className="inline-flex h-[40px] items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-bold text-zinc-700 shadow-[0_8px_22px_rgba(15,23,42,0.05)]">
-                <Clock3 size={16} className="text-[#093efe]" />
-                {readingTime} dk okuma
-              </span>
-            </div>
           </div>
-        </section>
 
-        <section className="relative px-5 py-14 sm:px-8 lg:px-12">
-          <article className="mx-auto max-w-[860px]">
-            <div className="space-y-7 text-[17px] font-medium leading-8 text-zinc-700">
-              {blocks.map((block, index) => {
-                if (block.type === "h2") {
-                  return (
-                    <h2
-                      key={index}
-                      className="pt-9 text-[27px] font-black leading-tight tracking-[-0.035em] text-[#08080c] md:text-[34px]"
-                    >
-                      {block.text}
-                    </h2>
-                  );
-                }
-
-                if (block.type === "h3") {
-                  return (
-                    <h3
-                      key={index}
-                      className="pt-5 text-[22px] font-black leading-tight tracking-[-0.02em] text-[#08080c]"
-                    >
-                      {block.text}
-                    </h3>
-                  );
-                }
-
-                if (block.type === "ul") {
-                  return (
-                    <ul key={index} className="space-y-3">
-                      {block.items.map((item) => (
-                        <li key={item} className="flex gap-3">
-                          <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-[#093efe]" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  );
-                }
-
-                return <p key={index}>{block.text}</p>;
-              })}
-            </div>
-          </article>
-        </section>
-
-        <section className="relative px-5 pb-18 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[860px] rounded-[26px] border border-zinc-200 bg-white p-7 shadow-[0_18px_50px_rgba(15,23,42,0.08)] md:p-9">
-            <div className="flex flex-col justify-between gap-7 md:flex-row md:items-center">
-              <div>
-                <p className="mb-3 text-xs font-black uppercase tracking-[0.32em] text-[#093efe]">
-                  Projeni Konuşalım
-                </p>
-                <h2 className="max-w-[540px] text-[28px] font-black leading-tight tracking-[-0.04em] text-[#08080c] md:text-[36px]">
-                  Web siten, reklamların veya sosyal medya sürecin için net bir
-                  yol haritası çıkaralım.
-                </h2>
-              </div>
-
-              <Link
-                href="/iletisim"
-                className="inline-flex h-[56px] w-max items-center gap-3 rounded-full bg-[#093efe] px-7 text-[16px] font-black text-white shadow-[0_18px_38px_rgba(9,62,254,0.28)] transition hover:-translate-y-0.5"
-              >
-                Teklif Al
-                <ArrowUpRight size={20} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="relative px-5 pb-24 pt-12 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[1180px]">
-            <div className="mb-8 flex items-end justify-between gap-5">
-              <div>
-                <p className="mb-3 text-xs font-black uppercase tracking-[0.32em] text-[#093efe]">
-                  Benzer Haberler
-                </p>
-                <h2 className="text-[34px] font-black tracking-[-0.04em] text-[#08080c]">
-                  Diğer Bloglar
-                </h2>
-              </div>
-
-              <Link
-                href="/blog"
-                className="hidden rounded-full border border-zinc-200 bg-white px-5 py-3 text-sm font-black text-zinc-700 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition hover:text-[#093efe] md:inline-flex"
-              >
-                Tümünü Gör
-              </Link>
-            </div>
-
-            {relatedBlogs.length > 0 ? (
-              <div className="grid gap-6 md:grid-cols-3">
-                {relatedBlogs.map((post) => (
-                  <Link
-                    key={post.id}
-                    href={`/blog/${post.slug}`}
-                    className="group overflow-hidden rounded-[22px] border border-zinc-200 bg-white p-4 shadow-[0_14px_36px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(15,23,42,0.10)]"
-                  >
-                    <div className="aspect-[1.55/1] overflow-hidden rounded-[16px] bg-zinc-200">
+          {relatedBlogs.length > 0 ? (
+            <ul className="mt-8 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedBlogs.map((post) => (
+                <li key={post.id}>
+                  <Link href={`/blog/${post.slug}`} className="group block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#f2f4f7]">
                       <img
                         src={kapakAdresi(post)}
                         alt={post.title}
-                        className="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                       />
                     </div>
-
-                    <p className="mt-5 text-xs font-black uppercase tracking-[0.2em] text-[#093efe]">
-                      {post.category}
+                    <p className="mt-5 text-[14px] text-[#6b6b6b]">
+                      {post.category} ·{" "}
+                      {formatDate(post.published_at || post.created_at)}
                     </p>
-
-                    <h3 className="mt-3 text-[20px] font-black leading-tight tracking-[-0.03em] text-[#08080c]">
+                    <h3 className="mt-2 text-[19px] font-medium leading-[1.35] tracking-[-0.03em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
                       {post.title}
                     </h3>
                   </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-[22px] border border-zinc-200 bg-white px-6 py-10 text-center text-zinc-500 shadow-[0_14px_36px_rgba(15,23,42,0.06)]">
-                Şimdilik başka blog yazısı yok.
-              </div>
-            )}
-          </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-8 rounded-[20px] bg-[#f2f4f7] px-6 py-12 text-center text-[16px] text-[#1a1a1a]/60">
+              Şimdilik başka blog yazısı yok.
+            </p>
+          )}
         </section>
       </main>
 
